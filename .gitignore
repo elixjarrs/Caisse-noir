@@ -16,3 +16,6 @@ dist/
 # Temporaire
 _header.md
 _rules_body.md
+
+# Rapports d'audit régénérables
+tools/reports/

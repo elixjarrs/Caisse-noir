@@ -32,7 +32,6 @@
 const CONFIG = {
   start: 7, income: 3, hand: 5, actions: 2,
   protectCost: 5, blanchCost: 3, denounceCost: 2,
-  targetBonus: 3,        // +voix si coalition complète de sa famille CIBLE (secrète)
   guardrail: 40,
 };
 // Seuil FIXE = 45 voix pour tous les N (choix EJ). Vérifié par simulate() : ~14-15 manches et
@@ -119,18 +118,7 @@ function coalitionBonus(blocs) { const c = familyCounts(blocs); let b = 0; for (
 function completeFamilies(blocs) { const c = familyCounts(blocs); return Object.keys(c).filter(f => c[f] >= 3); }
 function isFidele(bloc, blocs) { const f = FAMILIES[bloc]; if (!f) return false; return familyCounts(blocs)[f] >= 3; }
 
-/* --------------- PARTIS = nom satirique + famille interdite ---------------- */
-/* Le nom N'EST montré qu'au propriétaire (il révélerait la famille interdite sinon). */
-const PARTY_BY_FAMILY = {
-  'Le Capital':            'La France des Travailleurs',
-  'Le Bloc Public':        'Le Parti du Privé',
-  "L'Ordre & le Terroir":  'Les Écologistes Radicaux',
-  'La Start-up Nation':    'Le Mouvement Souverain',
-  'Les Bobos':             'Le Rassemblement des Bâtisseurs',
-  "L'Identité":            'La République Ouverte',
-  'Les Précaires':         'Le Parti de l\'Ordre',
-  'La Mobilité':           'Les Amis du Rail',
-};
+/* PARTIS POLITIQUES (famille interdite + famille cible +3) — RETIRÉS du jeu (v0.7.1). */
 
 /* ------------------- COMBINES : pioche commune ----------------------------- */
 const COMBINES_DEF = [
@@ -167,10 +155,9 @@ function shuffle(arr, state) { for (let i = arr.length - 1; i > 0; i--) { const 
 function buildCombines() { const d = []; for (const c of COMBINES_DEF) { const { n, ...card } = c; for (let i = 0; i < n; i++) d.push({ ...card }); } return d; }
 function buildVotants() { return VOTANTS.map(v => ({ ...v })); }
 
-function newPlayer(id, forbiddenFamily, targetFamily, name) {
+function newPlayer(id, name) {
   return {
     id, name: name || ('Joueur ' + (id + 1)),
-    forbiddenFamily, targetFamily,          // SECRETS (cible ≠ interdite)
     money: CONFIG.start, voix: 0,
     votants: [], blocs: [],
     financ: { Justice: [], Presse: [], Finances: [] },   // piles ordonnées {clean,amount}
@@ -191,13 +178,8 @@ function createGame(opts = {}) {
     players: [], over: false, winner: null, endReason: null,
     pending: null, endingTriggered: false, log: [], ledger: [],   // ledger = relevé structuré des flux d'argent
   };
-  const famPool = shuffle(FAMILY_LIST.slice(), state);   // famille interdite distincte par joueur
-  const tgtPool = shuffle(FAMILY_LIST.slice(), state);   // famille cible distincte par joueur, ≠ sa propre interdite
   for (let i = 0; i < nPlayers; i++) {
-    if (tgtPool[i] === famPool[i]) {
-      for (let k = nPlayers; k < tgtPool.length; k++) if (tgtPool[k] !== famPool[i]) { [tgtPool[i], tgtPool[k]] = [tgtPool[k], tgtPool[i]]; break; }
-    }
-    state.players.push(newPlayer(i, famPool[i], tgtPool[i], (opts.names && opts.names[i]) || null));
+    state.players.push(newPlayer(i, (opts.names && opts.names[i]) || null));
   }
   state.deck = shuffle(buildCombines(), state);
   state.votantDeck = shuffle(buildVotants(), state);
@@ -218,8 +200,7 @@ function ledger(state, seat, type, delta, info) {
 }
 function current(state) { return state.order[state.currentIdx]; }
 function recompute(p) {
-  const tgt = p.targetFamily && completeFamilies(p.blocs).includes(p.targetFamily) ? CONFIG.targetBonus : 0;
-  p.voix = Math.max(0, p.votants.reduce((a, x) => a + x.voix, 0) + coalitionBonus(p.blocs) + tgt);
+  p.voix = Math.max(0, p.votants.reduce((a, x) => a + x.voix, 0) + coalitionBonus(p.blocs));
 }
 function finalScore(p) { return p.voix; }
 
@@ -296,16 +277,12 @@ function legalActions(state, playerId) {
 function canBuy(p, c) {
   const cost = c.cost;
   if (cost > p.money) return { ok: false, why: 'argent' };
-  if (FAMILIES[c.bloc] === p.forbiddenFamily) return { ok: false, why: 'famille-interdite' };
   if (incompatWith(c.bloc, p.blocs)) return { ok: false, why: 'incompatible' };   // incompatibilités absolues
   return { ok: true, cost };
 }
-// blocs qu'une victime peut céder à un vol : isolés (hors coalition complète) ET pas de la
-// famille interdite de l'attaquant.
+// blocs qu'une victime peut céder à un vol : les blocs ISOLÉS (hors coalition complète).
 function cedeableBlocs(state, victim, pend) {
-  const attacker = state.players.find(x => x.id === pend.attackerId);
-  let cand = victim.blocs.filter(b => !isFidele(b, victim.blocs) && FAMILIES[b] !== (attacker ? attacker.forbiddenFamily : null));
-  return cand;
+  return victim.blocs.filter(b => !isFidele(b, victim.blocs));
 }
 
 /* ----------------------------- APPLIQUER UNE ACTION ------------------------ */
@@ -464,7 +441,7 @@ function publicState(state, playerId) {
     market: state.market.map(c => ({ nom: c.nom, bloc: c.bloc, tier: c.tier, cost: c.cost, voix: c.voix, family: c.family })),
     log: state.log.slice(0, 60),
     players: state.players.map(p => {
-      const mine = p.id === playerId, reveal = mine || state.over;
+      const mine = p.id === playerId;
       return {
         id: p.id, name: p.name, voix: p.voix, money: p.money,
         blocs: p.blocs.slice(), protect: p.protect.slice(),
@@ -474,10 +451,6 @@ function publicState(state, playerId) {
         handCount: p.hand.length, attackedThisRound: p.attackedThisRound,
         hand: mine ? p.hand.slice() : undefined,
         financ: mine ? { Justice: p.financ.Justice.slice(), Presse: p.financ.Presse.slice(), Finances: p.financ.Finances.slice() } : undefined,
-        forbiddenFamily: reveal ? p.forbiddenFamily : undefined,
-        targetFamily: reveal ? p.targetFamily : undefined,
-        targetDone: reveal ? completeFamilies(p.blocs).includes(p.targetFamily) : undefined,
-        partyName: reveal ? PARTY_BY_FAMILY[p.forbiddenFamily] : undefined,
         finalScore: state.over ? finalScore(p) : undefined,
       };
     }),
@@ -521,17 +494,14 @@ function botChooseAction(state, playerId) {
   // 3. voler un bloc au meneur
   const si = p.hand.findIndex(c => c.kind === 'steal');
   if (si >= 0) { const card = p.hand[si]; const tgt = others.filter(q => !q.attackedThisRound && q.voix >= p.voix && cedeableBlocs(state, q, { attackerId: p.id, mode: card.e }).length).sort((a, b) => b.voix - a.voix)[0]; if (tgt) return { type: 'PLAY_STEAL', handIndex: si, targetId: tgt.id }; }
-  // 5. acheter le meilleur bloc (favorise les coalitions ; respecte famille interdite + incompat)
+  // 5. acheter le meilleur bloc (favorise les coalitions ; respecte les incompatibilités)
   let best = -1, bestScore = -1;
-  const tgtBefore = completeFamilies(p.blocs).includes(p.targetFamily) ? CONFIG.targetBonus : 0;
   state.market.forEach((c, i) => {
     const chk = canBuy(p, c); if (!chk.ok) return;
     const nb = p.blocs.concat([c.bloc]);
     const marg = coalitionBonus(nb) - coalitionBonus(p.blocs);
-    const tgtMarg = (completeFamilies(nb).includes(p.targetFamily) ? CONFIG.targetBonus : 0) - tgtBefore;
-    const towardTarget = (FAMILIES[c.bloc] === p.targetFamily) ? 0.6 : 0;   // vise activement sa famille cible
-    const eff = c.voix + marg + tgtMarg;
-    const sc = eff / Math.max(1, chk.cost) + eff * 0.03 + towardTarget;
+    const eff = c.voix + marg;
+    const sc = eff / Math.max(1, chk.cost) + eff * 0.03;
     if (sc > bestScore) { bestScore = sc; best = i; }
   });
   if (best >= 0) return { type: 'BUY_VOTANT', marketIndex: best };
@@ -575,7 +545,7 @@ function calibrate(nGames = 800) {
 
 /* -------------------------------- EXPORTS ---------------------------------- */
 const API = {
-  CONFIG, FRONTS, INCOMPAT, VOTANTS, COMBINES_DEF, FAMILIES, FAMILY_DEF, FAMILY_LIST, PARTY_BY_FAMILY,
+  CONFIG, FRONTS, INCOMPAT, VOTANTS, COMBINES_DEF, FAMILIES, FAMILY_DEF, FAMILY_LIST,
   seuil, coalitionBonus, completeFamilies, isFidele, cedeableBlocs,
   createGame, legalActions, applyAction, publicState,
   botChooseAction, playOutTurn, autoStep, simulate, calibrate,

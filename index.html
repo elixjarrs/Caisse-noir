@@ -390,7 +390,7 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
 <div id="setup" class="wrap">
   <div class="mat">
     <h1 style="font-size:34px;text-align:center">🗳️ Caisse Noire</h1>
-    <p class="sub" style="text-align:center;max-width:560px;margin:8px auto 0">Finance-toi <b>en secret</b>, achète des voix, bâtis des coalitions… et <b>parie à l'aveugle</b> en dénonçant : les cartes face cachée des rivaux sont invisibles. Chacun a une <b>famille interdite</b> (impossible à acheter) et une <b>famille cible</b> secrète (coalition dessus = <b>+3 voix bonus</b>). Premier à <b>45 voix</b> déclenche la manche finale.</p>
+    <p class="sub" style="text-align:center;max-width:560px;margin:8px auto 0">Finance-toi <b>en secret</b>, achète des voix, bâtis des <b>coalitions</b> (3+ d'une même famille = voix bonus + blocs involables)… et <b>parie à l'aveugle</b> en dénonçant : les cartes face cachée des rivaux sont invisibles. Premier à <b>45 voix</b> déclenche la manche finale.</p>
     <div class="field" style="max-width:320px;margin:20px auto 4px"><label>Ton nom (pseudo)</label><input type="text" id="pseudo" maxlength="16" placeholder="ex. Rastignac"></div>
     <div class="modes">
       <div class="modecard">
@@ -760,9 +760,9 @@ function render(){
   const mk=$("#market"); mk.innerHTML="";
   VIEW.market.forEach((c,i)=>{
     const canB=myTurn&&L.buy.has(i);
-    const forb=c.family===me.forbiddenFamily; const inc=uiIncompat(c.bloc,me.blocs);
+    const inc=uiIncompat(c.bloc,me.blocs);
     const d=document.createElement("div"); d.className="mkc"+((myTurn&&!canB)?" dis":"");
-    d.innerHTML=votFaceHTML(c,false)+(forb?`<span class="mkwarn" title="ta famille interdite">⛔</span>`:inc?`<span class="mkwarn" title="incompatible avec ${esc(blocName(inc))}">✗</span>`:"");
+    d.innerHTML=votFaceHTML(c,false)+(inc?`<span class="mkwarn" title="incompatible avec ${esc(blocName(inc))}">✗</span>`:"");
     d.onclick=()=>openMarketZoom(i);
     mk.appendChild(d);
   });
@@ -773,8 +773,7 @@ function render(){
   $("#mybar").className=myTurn?"mine":"";
   $("#myMoney").textContent=me.money; $("#myVoix").textContent=me.voix;
   $("#myName").textContent=me.name;
-  $("#myForb").innerHTML=me.forbiddenFamily
-    ? `<span class="rl forb">⛔ interdit : <b>${esc(me.forbiddenFamily)}</b></span> <span class="rl tgt">🎯 cible +3 : <b>${esc(me.targetFamily||"?")}</b></span>`:"";
+  $("#myForb").innerHTML="";
   const pips=$("#actpips");
   if(myTurn){ let ph=`<span class="small" style="color:#bdb494;font-weight:800;margin-right:3px">Actions</span>`; for(let k=0;k<CN.CONFIG.actions;k++) ph+=`<span class="pip${k<VIEW.actionsLeft?" on":""}"></span>`; pips.innerHTML=ph; }
   else pips.innerHTML=`<span class="small" style="color:#bdb494">${VIEW.over?"terminée":VIEW.pending?"scandale…":busy?"envoi…":"patiente"}</span>`;
@@ -796,8 +795,8 @@ function render(){
   const byFam={}; me.votants.forEach(v=>{ const f=v.family||"—"; (byFam[f]=byFam[f]||[]).push(v); });
   const fams=Object.keys(byFam).sort((a,b)=>byFam[b].length-byFam[a].length);
   $("#myvots").innerHTML=me.votants.length
-    ? fams.map(f=>{ const list=byFam[f]; const done=me.coalitions.includes(f); const isTgt=me.targetFamily===f;
-        return `<div class="vgrp${done?" done":""}"><div class="vghead"><span class="vgfam">${FAM_ART[f]||"👤"} ${esc(f)}</span><span class="vgn">${list.length}${done?" 🔒":""}${isTgt?" 🎯":""}</span></div>
+    ? fams.map(f=>{ const list=byFam[f]; const done=me.coalitions.includes(f);
+        return `<div class="vgrp${done?" done":""}"><div class="vghead"><span class="vgfam">${FAM_ART[f]||"👤"} ${esc(f)}</span><span class="vgn">${list.length}${done?" 🔒":""}</span></div>
           <div class="vgrid">${list.map(v=>`<div class="vcard${done?" coal":""}" title="${esc(v.nom)} · ${esc(f)}${done?" · coalition":""}"><span class="vv">${v.voix}</span>${done?'<span class="lk">🔒</span>':""}<span class="por">${FAM_ART[f]||"👤"}</span><span class="nm">${esc(stripArt(v.nom))}</span></div>`).join("")}</div></div>`;
       }).join("")
     : `<span style="color:#a99f83">aucun votant acheté</span>`;
@@ -866,12 +865,10 @@ function openMarketZoom(i){
   const c=VIEW.market[i]; if(!c) return;
   const me=VIEW.players.find(p=>p.id===NET.mySeat);
   const L=legalMap(); const canB=!VIEW.over&&!VIEW.pending&&VIEW.currentPlayerId===NET.mySeat&&!busy&&L.buy.has(i);
-  const forb=c.family===me.forbiddenFamily; const inc=uiIncompat(c.bloc,me.blocs); const isTgt=c.family===me.targetFamily;
+  const inc=uiIncompat(c.bloc,me.blocs);
   const marg=CN.coalitionBonus(me.blocs.concat([c.bloc]))-CN.coalitionBonus(me.blocs);
-  let warn=forb?`<div class="small" style="color:var(--sale);font-weight:800">⛔ C'est ta famille interdite — tu ne peux jamais l'acheter.</div>`
-    :inc?`<div class="small" style="color:var(--sale);font-weight:800">✗ Incompatible avec ${esc(blocName(inc))} que tu détiens.</div>`
+  let warn=inc?`<div class="small" style="color:var(--sale);font-weight:800">✗ Incompatible avec ${esc(blocName(inc))} que tu détiens.</div>`
     :marg>0?`<div class="small" style="color:var(--clean);font-weight:800">👥 +${marg} voix de coalition en le prenant !</div>`:"";
-  if(isTgt&&!forb) warn+=`<div class="small" style="color:#8a6d1f;font-weight:800">🎯 Ta famille cible : complète la coalition (3+) pour +3 voix bonus.</div>`;
   showModal(`<div class="zoomwrap">${votFaceHTML(c,true)}<div class="zoomact"><h2 style="font-size:16px">${esc(c.nom)}</h2>
     <div class="small muted">Famille : <b>${esc(c.family)}</b> — 3 blocs d'une famille = coalition (+3 voix, involable).</div>${warn}
     ${actBtn(canB,`Acheter (${c.cost} M€ → +${c.voix} voix)`,`buyMarket(${i})`)}
@@ -920,13 +917,13 @@ function openMyVotants(){
   const byFam={}; me.votants.forEach(v=>{ const f=v.family||"—"; (byFam[f]=byFam[f]||[]).push(v); });
   const fams=Object.keys(byFam).sort((a,b)=>byFam[b].length-byFam[a].length);
   const body=me.votants.length?fams.map(f=>{
-      const list=byFam[f]; const done=me.coalitions.includes(f); const isTgt=me.targetFamily===f;
+      const list=byFam[f]; const done=me.coalitions.includes(f);
       const need=Math.max(0,3-list.length);
-      const status=done?`🔒 coalition (+3${isTgt?" +3 cible":""})`:`${list.length}/3${isTgt?` · 🎯 cible : +3 de plus si complète`:need?` · encore ${need}`:""}`;
+      const status=done?`🔒 coalition (${list.length} voix bonus)`:`${list.length}/3${need?` · encore ${need}`:""}`;
       return `<div class="vfam ${done?"done":""}" style="margin:8px 0"><span class="vfhead">${FAM_ART[f]||"👥"} ${esc(f)} — <b>${status}</b></span>
         <div class="vlist" style="margin-top:4px">${list.map(v=>`<span class="vchip${v.fidele?" fidele":""}">${v.fidele?"🔒 ":""}${esc(v.nom)} · ${v.voix}v</span>`).join("")}</div></div>`;
     }).join(""):`<p class="muted small">Aucun votant acheté.</p>`;
-  showModal(`<h2>🗳️ Mes votants</h2><p class="muted small">3+ votants d'une même famille = <b>coalition</b> : +3 voix et involables (on ne peut plus te les débaucher). 🎯 = ta famille <b>cible</b> secrète : une coalition dessus rapporte +3 voix de plus.</p>${body}
+  showModal(`<h2>🗳️ Mes votants</h2><p class="muted small">3+ votants d'une même famille = <b>coalition</b> : voix bonus et blocs involables (on ne peut plus te les débaucher).</p>${body}
     <div class="choices"><div class="choice" onclick="hideModal()">Fermer</div></div>`);
 }
 function openJournal(){
@@ -984,9 +981,9 @@ function onGameOver(){
   recordGame();   // l'hôte enregistre la partie complète (journal + ledger) et la diffuse aux invités
   const mine=VIEW.winner===NET.mySeat; const ranked=VIEW.players.slice().sort((a,b)=>b.finalScore-a.finalScore);
   let h=`<h2>${mine?"🏆 Tu remportes l'élection !":"🗳️ "+esc(seatName(VIEW.winner))+" l'emporte"}</h2>
-    <p class="muted small" style="margin-top:4px">${VIEW.endReason==="seuil"?"Le plus de voix en fin de manche finale.":"Fin au garde-fou — décompte des voix."} Rôles secrets révélés :</p>
-    <table class="reveal"><tr><th>Joueur</th><th>Voix</th><th>Parti</th><th>Interdit</th><th>Cible +3</th></tr>`;
-  ranked.forEach(p=>{ h+=`<tr class="${p.id===VIEW.winner?"win":""}"><td>${esc(seatName(p.id))}</td><td><b>${p.finalScore}</b></td><td>${esc(p.partyName||"?")}</td><td>⛔ ${esc(p.forbiddenFamily||"?")}</td><td>${p.targetDone?"🎯 ":"○ "}${esc(p.targetFamily||"?")}</td></tr>`; });
+    <p class="muted small" style="margin-top:4px">${VIEW.endReason==="seuil"?"Le plus de voix en fin de manche finale.":"Fin au garde-fou — décompte des voix."} Classement final :</p>
+    <table class="reveal"><tr><th>Joueur</th><th>Voix</th><th>Cash restant</th></tr>`;
+  ranked.forEach(p=>{ h+=`<tr class="${p.id===VIEW.winner?"win":""}"><td>${esc(seatName(p.id))}</td><td><b>${p.finalScore}</b></td><td>${p.money} M€</td></tr>`; });
   h+=`</table><div class="choices" style="margin-top:12px">`;
   h+=`<div class="choice" onclick="openFullHistory(lastRecord,false)">📜 Voir l'historique complet de la partie</div>`;
   if(NET.isHost) h+=`<div class="choice" onclick="hideModal();rematch()">↺ Relancer une partie</div>`; else h+=`<div class="muted small">En attente de l'hôte pour relancer…</div>`;
@@ -1013,9 +1010,7 @@ function buildGameRecord(){
     date:new Date().toISOString(),
     mode:NET.online?"online":"solo", room:NET.room||null,
     nPlayers:S.nPlayers, X:S.X, seed:S.seed0, turns:S.turn, winner:S.winner, endReason:S.endReason,
-    players:S.players.map(p=>({ seat:p.id, name:p.name, isBot:isBotSeat(p.id), voix:p.voix, money:p.money,
-      forbiddenFamily:p.forbiddenFamily, targetFamily:p.targetFamily,
-      targetDone:CN.completeFamilies(p.blocs).includes(p.targetFamily), party:CN.PARTY_BY_FAMILY[p.forbiddenFamily] })),
+    players:S.players.map(p=>({ seat:p.id, name:p.name, isBot:isBotSeat(p.id), voix:p.voix, money:p.money })),
     log:S.log.slice().reverse(),   // chronologique (le moteur stocke récent-en-premier)
     ledger:S.ledger.slice(),
   };
