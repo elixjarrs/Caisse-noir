@@ -224,6 +224,9 @@ input::placeholder{color:var(--dim)}
 .hc{--hw:min(calc((100cqh - 30px)*.716),calc(100cqw/(var(--n,5)*.82 + .5)),340px);width:var(--hw);aspect-ratio:63/88;margin:0 calc(var(--hw)*-.09);
   transform:rotate(var(--r)) translateY(var(--y));transform-origin:50% 130%;transition:transform .2s ease,filter .2s;cursor:pointer;position:relative;z-index:1}
 .hc.dis{filter:grayscale(1) brightness(.5)}
+.hc .cface{transition:transform .2s ease;transform-origin:50% 85%}
+/* cartes tout juste redessinées : pas d'animation (sinon la carte survolée rebondit) */
+.fresh .mkc,.fresh .hc,.fresh .cface{transition:none!important}
 
 /* marché */
 .mkc{aspect-ratio:63/88;cursor:pointer;transition:transform .18s ease,filter .18s;position:relative;z-index:1;transform-origin:var(--ox,50%) var(--oy,50%)}
@@ -239,7 +242,8 @@ input::placeholder{color:var(--dim)}
   .mkc:hover{transform:scale(var(--zs,1.7));z-index:30}
   .mkc.dis:hover{filter:grayscale(.7) brightness(.8)}
   .mkc:hover .cface img,.hc:hover .cface img{filter:drop-shadow(0 18px 34px rgba(0,0,0,.85))}
-  .hc:hover{transform:rotate(0deg) scale(var(--zs,1.4));z-index:30}
+  .hc:hover{z-index:30}
+  .hc:hover .cface{transform:rotate(calc(-1*var(--r,0deg))) scale(var(--zs,1.4))}
   .hc.dis:hover{filter:grayscale(.7) brightness(.8)}
 }
 
@@ -768,7 +772,9 @@ function render(){
   tr.innerHTML=h;
 
   /* marché */
-  const mk=$("#market"); mk.innerHTML="";
+  const mk=$("#market");
+  const mkSig=VIEW.market.map((c,i)=>c.bloc+(myTurn&&!L.buy.has(i)?"~d":"")+(uiIncompat(c.bloc,me.blocs)?"~x":"")).join("|");
+  if(mk.dataset.sig!==mkSig){ mk.dataset.sig=mkSig; mk.innerHTML="";
   VIEW.market.forEach((c,i)=>{
     const canB=myTurn&&L.buy.has(i);
     const inc=uiIncompat(c.bloc,me.blocs);
@@ -777,6 +783,7 @@ function render(){
     d.onclick=()=>openMarketZoom(i);
     mk.appendChild(d);
   });
+  settleHover(mk); }
 
   $("#logmini").innerHTML=VIEW.log.slice(0,2).reverse().map(e=>`<span class="${e.tag||""}">${esc(e.msg)}</span>`).join(" · ");
 
@@ -813,8 +820,10 @@ function render(){
     : `<span class="muted small">Aucun groupe d'électeurs.</span>`;
 
   /* la main en éventail */
-  const hand=$("#hand"); hand.innerHTML="";
+  const hand=$("#hand");
   const cards=me.hand||[]; const n=cards.length; hand.style.setProperty("--n",Math.max(n,4));
+  const handSig=cards.map((c,i)=>[c.kind,c.nom,c.front||"",c.gain||"",myTurn&&!(L.hand[i]&&L.hand[i].length)?"d":""].join("~")).join("|");
+  if(hand.dataset.sig!==handSig){ hand.dataset.sig=handSig; hand.innerHTML="";
   cards.forEach((card,i)=>{
     const ok=myTurn&&L.hand[i]&&L.hand[i].length>0;
     const d=document.createElement("div"); d.className="hc"+(myTurn&&!ok?" dis":"");
@@ -824,6 +833,7 @@ function render(){
     d.onclick=()=>clickHand(i);
     hand.appendChild(d);
   });
+  settleHover(hand); }
   $("#recycleBtn").disabled=!(myTurn&&L.canRecycle); $("#endBtn").disabled=!(myTurn&&L.canEnd);
   animateMoney(); detectScandals();
 }
@@ -908,6 +918,13 @@ function zoomPrep(e){
   el.style.setProperty("--ox",ox+"%"); el.style.setProperty("--oy",oy+"%");
 }
 document.addEventListener("pointerover",zoomPrep);
+let lastPtr=null; document.addEventListener("pointermove",e=>{ lastPtr=[e.clientX,e.clientY]; },{passive:true});
+// après un redessin, la carte sous la souris s'affiche directement zoomée, sans rejouer l'animation
+function settleHover(box){
+  box.classList.add("fresh");
+  if(lastPtr){ const under=document.elementFromPoint(lastPtr[0],lastPtr[1]); const el=under&&under.closest&&under.closest(".mkc,.hc"); if(el&&box.contains(el)) zoomPrep({target:el,relatedTarget:null}); }
+  clearTimeout(box._ft); box._ft=setTimeout(()=>box.classList.remove("fresh"),180);
+}
 
 /* ===================== ZOOMS ===================== */
 // clic sur une carte de la main : jeu direct (1 clic) pour les cartes sans choix ;
