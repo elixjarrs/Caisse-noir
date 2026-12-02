@@ -190,7 +190,10 @@ function createGame(opts = {}) {
 }
 
 /* ------------------------------ UTILITAIRES -------------------------------- */
-function log(state, msg, tag) { state.log.unshift({ t: state.turn, msg, tag: tag || null }); }
+function log(state, msg, tag, ev) {   // n = numéro d'ordre (l'UI repère les nouveaux évènements) ; ev = détail structuré pour les animations
+  state.logSeq = (state.logSeq || 0) + 1;
+  const e = { t: state.turn, msg, tag: tag || null, n: state.logSeq }; if (ev) e.ev = ev; state.log.unshift(e);
+}
 // Relevé structuré d'un mouvement d'argent : delta signé + solde du joueur APRÈS le mouvement.
 // Types : start · income · buy · finance_dirty · finance_clean · protect · denounce_stake · fine_cash · fine_electeurs
 function ledger(state, seat, type, delta, info) {
@@ -326,7 +329,7 @@ function doBuy(state, p, idx) {
 }
 function doFinance(state, p, i) {
   const card = p.hand[i]; if (!card || card.kind !== 'cor') return fail(state, 'pas une carte corruption');
-  p.money += card.gain; p.financ[card.front].push({ clean: false, amount: card.gain }); p.financePlays++; forgetClean(state, p);
+  p.money += card.gain; p.financ[card.front].push({ clean: false, amount: card.gain, nom: card.nom }); p.financePlays++; forgetClean(state, p);
   ledger(state, p.id, 'finance_dirty', card.gain, { front: card.front });
   log(state, `${p.name} se finance (+${card.gain} M€, carte posée)`, 'finance');
   discardFromHand(state, p, i); spend(state); return { ok: true, state };
@@ -359,6 +362,7 @@ function doDenounce(state, p, i, targetId, front) {   // frappe TOUTE la corrupt
     return { ok: true, state };
   }
   // TOUCHÉ : la cible perd TOUTE la corruption du front (les cartes sales sautent)
+  const revealed = t.financ[front].filter(c => !c.clean).map(c => ({ nom: c.nom || null, amount: c.amount }));   // cartes retournées devant tout le monde
   t.financ[front] = t.financ[front].filter(c => c.clean);
   p.knownClean.push(t.id + ':' + front);   // vidée : inutile d'y revenir tant que la cible ne se refinance pas
   let byElecteurs = 0;
@@ -368,7 +372,8 @@ function doDenounce(state, p, i, targetId, front) {   // frappe TOUTE la corrupt
   if (cashPaid > 0) ledger(state, t.id, 'fine_cash', -cashPaid, { front, by: p.id, saleSum });
   if (byElecteurs > 0) ledger(state, t.id, 'fine_electeurs', 0, { front, by: p.id, voixNeeded: byElecteurs, saleSum });
   recompute(t);
-  log(state, `${p.name} dénonce ${t.name} (${front}) : −${saleSum} M€${byElecteurs ? ` → rend des électeurs` : ''}`, 'denounce');
+  log(state, `${p.name} dénonce ${t.name} (${front}) : −${saleSum} M€${byElecteurs ? ` → rend des électeurs` : ''}`, 'denounce',
+    { type: 'busted', by: p.id, target: t.id, front, cards: revealed, total: saleSum, electeurs: byElecteurs > 0 });
   return { ok: true, state };
 }
 function doPayDebt(state, p, idxs) {
