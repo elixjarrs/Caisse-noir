@@ -12,22 +12,22 @@
 
 Setup volontairement **épuré**. Au centre, partagé par tous :
 
-- **Le marché tournant de Votants** : la pioche de blocs uniques est mélangée, on en révèle **~6 à 8 face visible** dans un présentoir. Ce sont les seuls blocs achetables à l'instant T ; dès qu'un est acheté, on le **remplace** par le suivant. (On n'étale jamais les 57 blocs : lisibilité + tension — *le bloc convoité peut partir avant ton tour*.)
+- **Le marché tournant d'Électeurs** : la pioche de blocs uniques est mélangée, on en révèle **~6 à 8 face visible** dans un présentoir. Ce sont les seuls blocs achetables à l'instant T ; dès qu'un est acheté, on le **remplace** par le suivant. (On n'étale jamais les 57 blocs : lisibilité + tension — *le bloc convoité peut partir avant ton tour*.)
 - **La pioche « Les Combines »** (cartes action : financements, attaques, défenses, coups), face cachée, dos uniforme — scindable en 2-3 piles identiques autour de la table pour l'accès. Défausse commune à côté (remélangée quand la pioche est vide).
-- **Une piste de score commune** graduée de 0 au seuil, avec **un pion/meeple par joueur**. Aide de lecture de la course. *(En v0.7 les voix se lisent aussi directement sur les votants posés ; la piste reste le miroir pratique.)*
+- **Une piste de score commune** graduée de 0 au seuil, avec **un pion/meeple par joueur**. Aide de lecture de la course. *(En v0.7 les voix se lisent aussi directement sur les électeurs posés ; la piste reste le miroir pratique.)*
 
 Devant **chaque joueur** (sa zone) :
 
 - **Une roulette d'argent** (0 → 80 M€, au million) — remplace les billets, argent **visible** de tous.
 - **Le casier de corruption = 3 fronts** (Justice · Presse · Finances) où l'on **empile les financements FACE CACHÉE**. Les autres voient des dos ; ils ne savent pas si c'est sale ou un leurre propre.
-- **Les Votants achetés, FACE VISIBLE** — c'est le score, lisible par tous.
+- **Les Électeurs achetés, FACE VISIBLE** — c'est le score, lisible par tous.
 - **La main de 5 cartes** (cachée).
 - **La carte Parti** (famille interdite), **face cachée devant soi** — l'asymétrie secrète.
 - Aides de jeu : table des **incompatibilités**, fronts ↔ protections, rappel de la boucle.
 
 ## A2. Anatomie des cartes (ce qu'on voit dessus)
 
-- **Votant** : nom satirique + **famille** + **coût (M€)** + **voix**. Chaque bloc est **unique**. Texte très court (voix bien lisibles). Paliers ≈ 2 M€/voix : Petit 4/2 · Moyen 8/4 · Gros 12/6.
+- **Électeur** : nom satirique + **famille** + **coût (M€)** + **voix**. Chaque bloc est **unique**. Texte très court (voix bien lisibles). Paliers ≈ 2 M€/voix : Petit 4/2 · Moyen 8/4 · Gros 12/6.
 - **Financement** : **Sale** (3 / 6 / 9 M€, dénonçable, malus = le montant) ou **Propre / leurre** (3 / 6 M€, sûr, jamais dénonçable). Joué **face cachée** sur un front. ~2 sales pour 1 propre.
 - **Attaques** : **Dénonciation** (2 M€), **Débauchage** (carte, vol de voix — la victime choisit le bloc cédé).
 - **Défenses** : **Protection** (5 M€, bouclier permanent d'un front — Juge acheté / Médias corrompus / Compte offshore), **Blanchiment** (3 M€, rend une carte sale propre), **Élément de langage** (réaction : annule une dénonciation).
@@ -38,7 +38,7 @@ Devant **chaque joueur** (sa zone) :
 
 1. **Revenu** : tu montes ta roulette de **+3 M€** (automatique, pas une carte).
 2. **2 actions**, au choix :
-   - **Acheter un Votant** au marché → baisse ta roulette du coût, **pose le bloc face visible**, avance ton pion des voix (−1 si coalition molle). On révèle un nouveau bloc à la place.
+   - **Acheter un Électeur** au marché → baisse ta roulette du coût, **pose le bloc face visible**, avance ton pion des voix (−1 si coalition molle). On révèle un nouveau bloc à la place.
    - **Se financer** → **pose une carte face cachée** sur un front, monte ta roulette (personne ne sait si tu es sale ou si c'est un leurre).
    - **Attaquer** : Dénoncer (2 M€) / Débaucher.
    - **Se défendre** : Protéger (5 M€) / Blanchir (3 M€).
@@ -54,8 +54,8 @@ Devant **chaque joueur** (sa zone) :
 Le cœur sensoriel du jeu, c'est **l'information cachée tactile** :
 
 - **Se financer** = poser un **dos** sur un front. Toute la table voit ton argent grimper et ta pile épaissir, **sans savoir** si tu fraudes ou si tu bluffes avec des leurres.
-- **Dénoncer** = **pari** : tu désignes un rival **+ un de ses 3 fronts**, et on résout selon le modèle de règle en vigueur (voir l'encadré ⚠️ ci-dessous). Touché → la cible **perd de l'argent** ; si elle est à sec (tout converti en voix), elle **rend des votants de son choix** → elle **perd des voix** (le frein se cible tout seul sur le meneur). Raté → l'accusateur paie sa mise **+ 3 M€ d'amende** à la cible.
-- **Débaucher** = tu joues la carte, mais **c'est la VICTIME qui choisit** quel votant **isolé** elle te cède (un bloc en coalition complète est involable).
+- **Dénoncer** = **pari** : tu désignes un rival **+ un de ses 3 fronts**, et on résout selon le modèle de règle en vigueur (voir l'encadré ⚠️ ci-dessous). Touché → la cible **perd de l'argent** ; si elle est à sec (tout converti en voix), elle **rend des électeurs de son choix** → elle **perd des voix** (le frein se cible tout seul sur le meneur). Raté → l'accusateur paie sa mise **+ 3 M€ d'amende** à la cible.
+- **Débaucher** = tu joues la carte, mais **c'est la VICTIME qui choisit** quel électeur **isolé** elle te cède (un bloc en coalition complète est involable).
 - **Famille interdite** = tu ne peux jamais acheter cette famille ; les autres **devinent** la tienne à ta façon de jouer.
 
 > ⚠️ **Point de règle à trancher (dénonciation).** Deux versions coexistent dans le repo :
@@ -65,11 +65,11 @@ Le cœur sensoriel du jeu, c'est **l'information cachée tactile** :
 
 ## A5. Principes UX retenus (le « pourquoi »)
 
-- **Le score est lisible en permanence** (piste + votants face visible) → la course est claire → **le meneur est une cible évidente** pour les dénonciations. C'est le frein anti-runaway rendu visible.
+- **Le score est lisible en permanence** (piste + électeurs face visible) → la course est claire → **le meneur est une cible évidente** pour les dénonciations. C'est le frein anti-runaway rendu visible.
 - **Marché tournant ~8** (et pas 42 étalés) : lisibilité + tension du bloc qui file.
 - **Roulette d'argent** au lieu de billets : moins de manip, argent public.
 - **Corruption cachée** (piles de dos) : la couche bluff/psychologique façon *Coup / Sheriff of Nottingham*.
-- **Cartes courtes** : 1 phrase de règle + 1 phrase drôle ; on raccourcit surtout les votants (les voix doivent sauter aux yeux).
+- **Cartes courtes** : 1 phrase de règle + 1 phrase drôle ; on raccourcit surtout les électeurs (les voix doivent sauter aux yeux).
 - **Incompatibilités** (dures interdites / molles −1 voix) : forcent une **identité de parti cohérente** ; overreach possible mais dénonçable.
 - **Setup épuré** : le seul « luxe » ajouté est la piste de score, justement pour la lisibilité de la course.
 

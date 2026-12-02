@@ -5,7 +5,7 @@
 > **Jeu de cartes satirique de corruption électorale — 2 à 6 joueurs.**
 > Tu diriges un parti en campagne : finance-toi par la corruption pour acheter des voix, mais chaque combine peut être dénoncée. Premier au seuil de voix → élection gagnée.
 
-**Statut : prototype jouable — modèle v0.6 « corruption cachée ».** Tu te finances **en secret** (les autres voient ton argent monter, pas s'il est propre ou sale) ; la **dénonciation est un pari** qui frappe l'argent ; les voix viennent des votants + des **coalitions** ; chaque joueur a un **rôle secret** (pouvoir + objectif). Calibré par simulation (~11 manches, **≥ 98 %** des parties par le seuil, 2→6 joueurs). Spec complète : `docs/REGLES.md §16`.
+**Statut : prototype jouable — modèle v0.6 « corruption cachée ».** Tu te finances **en secret** (les autres voient ton argent monter, pas s'il est propre ou sale) ; la **dénonciation est un pari** qui frappe l'argent ; les voix viennent des électeurs + des **coalitions** ; chaque joueur a un **rôle secret** (pouvoir + objectif). Calibré par simulation (~11 manches, **≥ 98 %** des parties par le seuil, 2→6 joueurs). Spec complète : `docs/REGLES.md §16`.
 
 ---
 
@@ -16,7 +16,7 @@ Ouvre **`index.html`** dans un navigateur (c'est la page d'accueil = le jeu, don
 - **🎲 Solo** — une partie 2–6 joueurs contre l'IA, tout de suite.
 - **🌐 En ligne avec tes potes** — un crée une table et partage le **code à 4 lettres** ; les autres rejoignent ; les sièges vides sont tenus par l'IA. Sync temps réel **sans serveur à héberger** (Supabase Realtime), une seule partie à la fois, **hôte autoritatif**.
 
-Sur la table tu retrouves l'expérience physique : **pioches visibles** (Les Combines, la défausse, la pioche de votants), **marché tournant** de ~8 votants (avec leur **famille** pour bâtir des coalitions), **ton casier 3 fronts FACE CACHÉE** (les rivaux ne voient **rien** — ni le contenu, ni le nombre de cartes), tes **votants** (🔒 = coalition fidèle, involable), ta **famille interdite secrète** (visible de toi seul), les **rivaux** autour de la table, et un **journal** qui raconte chaque dénonciation. **Dénoncer = un pari à l'aveugle** (devine cible + front) ; si tu touches, la cible recrache **toute** sa corruption de ce front et **rend des votants**. Premier à **45 voix** déclenche la manche finale ; le plus de voix gagne.
+Sur la table tu retrouves l'expérience physique : **pioches visibles** (Les Combines, la défausse, la pioche d'électeurs), **marché tournant** de ~8 électeurs (avec leur **famille** pour bâtir des coalitions), **ton casier 3 fronts FACE CACHÉE** (les rivaux ne voient **rien** — ni le contenu, ni le nombre de cartes), tes **électeurs** (🔒 = coalition fidèle, involable), ta **famille interdite secrète** (visible de toi seul), les **rivaux** autour de la table, et un **journal** qui raconte chaque dénonciation. **Dénoncer = un pari à l'aveugle** (devine cible + front) ; si tu touches, la cible recrache **toute** sa corruption de ce front et **rend des électeurs**. Premier à **45 voix** déclenche la manche finale ; le plus de voix gagne.
 
 > **Jouer en ligne maintenant :** il faut une URL publique (le `localhost` ne suffit pas pour tes potes). Déploie les fichiers statiques (tout le dossier : `index.html` + `src/engine.js`) sur **Vercel**, **GitHub Pages** ou **Netlify**, partage l'URL, chacun l'ouvre, un crée la table, les autres entrent le code. Le temps réel fonctionne depuis n'importe quelle origine. La racine `/` ouvre directement le jeu.
 
@@ -47,7 +47,7 @@ La démo est un site **statique** (un seul fichier), donc déployable en 2 minut
 
 ## 🛠️ Développer (moteur `src/engine.js`)
 
-Le moteur est la **source de vérité** des règles : il encode les 42 votants, les 104 Combines, les incompatibilités, l'économie et la condition de victoire (seuil = 30 − joueurs), et il est **déterministe** (passe un `seed`) pour qu'un serveur soit autoritatif.
+Le moteur est la **source de vérité** des règles : il encode les 42 électeurs, les 104 Combines, les incompatibilités, l'économie et la condition de victoire (seuil = 30 − joueurs), et il est **déterministe** (passe un `seed`) pour qu'un serveur soit autoritatif.
 
 ```js
 const G = require('./src/engine.js');
@@ -87,7 +87,7 @@ Inspiration : la galerie des scandales réels, en mode satirique — les **costa
 ## 2. Condition de victoire
 
 > **Le premier parti à atteindre le seuil de voix remporte l'élection.**
-> **Seuil = 30 − nombre de joueurs** (les votants sont des blocs **uniques** : plus on est nombreux, plus l'électorat se partage) :
+> **Seuil = 30 − nombre de joueurs** (les électeurs sont des blocs **uniques** : plus on est nombreux, plus l'électorat se partage) :
 
 | Joueurs | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|
@@ -96,7 +96,7 @@ Inspiration : la galerie des scandales réels, en mode satirique — les **costa
 *(Seuil actuel = 30 − N. Avec l'extension v0.5 — synergies de coalition — le seuil montera, provisoirement **32 − N**, à recalibrer par simulation : voir §15.)*
 
 - **L'argent n'est pas un but**, c'est le carburant : on **convertit sans cesse l'argent en voix**. Le plus riche ne gagne pas — le plus de voix gagne.
-- **Garde-fou anti-partie-infinie** : si le marché des votants s'épuise (ou **16 manches** atteintes), le joueur avec le **plus de voix** l'emporte. *(En pratique ~95–100 % des parties se finissent par le seuil, pas par le garde-fou.)*
+- **Garde-fou anti-partie-infinie** : si le marché des électeurs s'épuise (ou **16 manches** atteintes), le joueur avec le **plus de voix** l'emporte. *(En pratique ~95–100 % des parties se finissent par le seuil, pas par le garde-fou.)*
 - **Manche finale équitable** : dès qu'un joueur atteint le seuil, on **termine la manche en cours** avant de comparer ; le plus de voix gagne.
 - **Départage** : à égalité de voix, le plus d'argent restant.
 
@@ -111,7 +111,7 @@ Main de 5 cartes (tirées de la PIOCHE COMMUNE)  +  revenu auto +3 M€/tour (ro
                           ↓
 Se financer (carte Corruption)  →  +Argent (tu montes ta roulette), et tu STOCKES la carte sale
                           ↓          devant toi (pile par front) — chaque carte a un MALUS imprimé
-   Dépenser l'argent  →  acheter des Votants (face VISIBLE) = des voix
+   Dépenser l'argent  →  acheter des Électeurs (face VISIBLE) = des voix
                           ↓          → tu AVANCES ton pion sur la PISTE DE SCORE (0–28)
    ... ou jouer des cartes : Protéger un front (5 M€) / Blanchir une carte (3 M€) /
                              Coup tactique / Dénoncer un rival (2 M€) / Recycler sa main
@@ -121,7 +121,7 @@ Se financer (carte Corruption)  →  +Argent (tu montes ta roulette), et tu STOC
         Premier pion au seuil (30 − nb de joueurs) → élection gagnée
 ```
 
-Décalage central : tes **Votants achetés sont visibles**, et tes **cartes de corruption sont stockées devant toi** (on voit combien tu en as par front, sans voir lesquelles). La dénonciation fait éclater l'une d'elles. Le **score de chacun est lisible en permanence sur la piste commune** — c'est ce qui rend la course (et donc la dénonciation du meneur) immédiatement claire.
+Décalage central : tes **Électeurs achetés sont visibles**, et tes **cartes de corruption sont stockées devant toi** (on voit combien tu en as par front, sans voir lesquelles). La dénonciation fait éclater l'une d'elles. Le **score de chacun est lisible en permanence sur la piste commune** — c'est ce qui rend la course (et donc la dénonciation du meneur) immédiatement claire.
 
 ---
 
@@ -140,11 +140,11 @@ Décalage central : tes **Votants achetés sont visibles**, et tes **cartes de c
 
 **Cartes en main :** **main de 5**, complétée à 5 en fin de tour. Une de tes 2 actions peut être **Recycler** : défausser 1 ou 2 cartes et repiocher (contre une main morte) — mais la pioche est **aveugle**, c'est un pari, pas un dig garanti. Quand la pioche est vide, on remélange la défausse commune.
 
-**B. Le marché des Votants — un présentoir TOURNANT (pas un étal géant).** Les 42 blocs uniques ne sont **pas tous étalés** : seules **~6 à 8 cartes votants sont visibles à l'achat** à tout moment, alimentées par une pioche de votants. Quand un bloc est acheté, on le remplace aussitôt par la carte suivante. Voir §5.
+**B. Le marché des Électeurs — un présentoir TOURNANT (pas un étal géant).** Les 42 blocs uniques ne sont **pas tous étalés** : seules **~6 à 8 cartes électeurs sont visibles à l'achat** à tout moment, alimentées par une pioche d'électeurs. Quand un bloc est acheté, on le remplace aussitôt par la carte suivante. Voir §5.
 
 **C. L'argent — une roulette par joueur.** Chaque joueur a sa **roulette/molette d'argent individuelle, graduée de 0 à 80 M€** (incrément au million). L'argent reste **visible** de tous, et **+3 M€/tour** de revenu automatique (pas une carte → tu n'es jamais totalement bloqué). Plus de billets à compter ni à rendre. *(Variante « caisse noire » cachée à tester plus tard.)*
 
-**D. La piste de score — commune, 0 à 28, un pion par joueur.** On **ne compte pas** les voix en additionnant les cartes (un votant vaut 2, 4, 6 ou 7, et une coalition molle retire −1 : le calcul mental permanent serait lourd). À la place, une **bande numérotée de 0 à 28** avec un **meeple par joueur** : tu **avances** ton pion à l'achat d'un votant, tu le **recules** quand on te dénonce. Lecture instantanée de la course (voir §5 et §7).
+**D. La piste de score — commune, 0 à 28, un pion par joueur.** On **ne compte pas** les voix en additionnant les cartes (un électeur vaut 2, 4, 6 ou 7, et une coalition molle retire −1 : le calcul mental permanent serait lourd). À la place, une **bande numérotée de 0 à 28** avec un **meeple par joueur** : tu **avances** ton pion à l'achat d'un électeur, tu le **recules** quand on te dénonce. Lecture instantanée de la course (voir §5 et §7).
 
 ---
 
@@ -163,7 +163,7 @@ Décalage central : tes **Votants achetés sont visibles**, et tes **cartes de c
 **Protection (16)** — Juge acheté / Médias corrompus / Opinion achetée / Compte offshore (×4 chacune), 5 M€, bouclier permanent.
 **Blanchiment (10)** — 3 M€, nettoie une de tes cartes sales.
 **Coups tactiques (14)** :
-- *Remise de campagne* ×3 — prochain votant −3 M€.
+- *Remise de campagne* ×3 — prochain électeur −3 M€.
 - *Incohérence* ×3 — prends un bloc incompatible sans perte de voix, mais +1 carte sale (Rue).
 - *Promesse intenable* ×3 — +3 voix tout de suite, mais +1 carte sale (Rue).
 - *Élément de langage* ×3 — **réaction** : annule une dénonciation lancée contre toi.
@@ -171,11 +171,11 @@ Décalage central : tes **Votants achetés sont visibles**, et tes **cartes de c
 
 ---
 
-## 5. Les Votants (cartes à la Monopoly)
+## 5. Les Électeurs (cartes à la Monopoly)
 
 Cartes **face visible**, chacune **UNIQUE** (un seul exemplaire par bloc). **42 blocs**, 3 paliers (≈ **2 M€ / voix**), **pool total = 161 voix**. Qui prend un bloc le prive aux autres.
 
-**Marché tournant :** on ne pose pas les 42 cartes sur la table. La pioche de votants est mélangée, et on en révèle **~6 à 8 face visible** : ce sont les seuls blocs achetables à l'instant T. Dès qu'un bloc est acheté, on **le remplace par la carte suivante** de la pioche. Avantage double : l'étal reste lisible (~8 cartes au lieu de 42), et ça ajoute de la tension — *le bloc que tu convoitais peut partir avant ton tour*. Aucune valeur du jeu ne change : les 42 blocs existent toujours, ils **défilent** simplement.
+**Marché tournant :** on ne pose pas les 42 cartes sur la table. La pioche d'électeurs est mélangée, et on en révèle **~6 à 8 face visible** : ce sont les seuls blocs achetables à l'instant T. Dès qu'un bloc est acheté, on **le remplace par la carte suivante** de la pioche. Avantage double : l'étal reste lisible (~8 cartes au lieu de 42), et ça ajoute de la tension — *le bloc que tu convoitais peut partir avant ton tour*. Aucune valeur du jeu ne change : les 42 blocs existent toujours, ils **défilent** simplement.
 
 **Achat → piste de score :** quand tu achètes un bloc, tu paies son coût (roulette) et tu **avances ton pion du nombre de voix indiqué** sur la piste commune (en retirant **−1** si c'est une coalition molle). Tu n'additionnes jamais des cartes : ton score est ton pion.
 
@@ -216,7 +216,7 @@ Tu peux être attaqué sur **4 fronts**, et tu ne peux pas tous les protéger (4
 - **Blanchiment (3 M€)** — chirurgical : **nettoie une seule carte sale** (n'importe quel front). Tu gardes l'argent, la carte devient propre. Parfait pour effacer ta plus grosse bombe avant qu'on te la sorte (en amont).
 - **Élément de langage** — **réactif** : tu le joues *au moment où on te dénonce* pour **annuler le scandale**. C'est ce qui garde du bluff : l'attaquant ne sait jamais si tu l'as en main.
 
-**Règle d'or :** la dénonciation frappe la cible en **VOIX, jamais en argent**. **L'attaquant paie** (2 M€) mais ne gagne pas de voix : son intérêt est de **freiner le meneur**. Chaque euro d'attaque = un votant qu'il n'achète pas.
+**Règle d'or :** la dénonciation frappe la cible en **VOIX, jamais en argent**. **L'attaquant paie** (2 M€) mais ne gagne pas de voix : son intérêt est de **freiner le meneur**. Chaque euro d'attaque = un électeur qu'il n'achète pas.
 
 ---
 
@@ -224,7 +224,7 @@ Tu peux être attaqué sur **4 fronts**, et tu ne peux pas tous les protéger (4
 
 1. **Revenu** : chacun monte sa **roulette de +3 M€** automatiquement (pas une carte).
 2. **Actions — 2 par tour**, au choix :
-   - **Acheter un Votant** (parmi les ~8 visibles du marché tournant) → tu baisses ta roulette du coût, et tu **avances ton pion** du nombre de voix (−1 si coalition molle). On révèle un nouveau bloc à la place.
+   - **Acheter un Électeur** (parmi les ~8 visibles du marché tournant) → tu baisses ta roulette du coût, et tu **avances ton pion** du nombre de voix (−1 si coalition molle). On révèle un nouveau bloc à la place.
    - **Jouer une carte** : Corruption (montes ta roulette) / Dénoncer 2 M€ (la cible **recule son pion**) / Protéger 5 M€ / Blanchir 3 M€ / Coup tactique.
    - **Recycler** : défausser 1-2 cartes et repiocher.
 3. **Élément de langage** : se joue *en réaction* hors de ton tour, quand on te dénonce (annule le recul du pion).
@@ -252,7 +252,7 @@ Tu peux être attaqué sur **4 fronts**, et tu ne peux pas tous les protéger (4
 | Costards & cadeaux | +6 M€ | Presse | −3 voix |
 | Emploi fictif | +9 M€ | Finances | −4 voix |
 
-**Votants : ≈ 2 M€ / voix** (Petit 4/2, Moyen 8/4, Gros 12/6, Retraités 13/7).
+**Électeurs : ≈ 2 M€ / voix** (Petit 4/2, Moyen 8/4, Gros 12/6, Retraités 13/7).
 **Dénoncer : 2 M€** · **Protéger : 5 M€** / front · **Blanchir : 3 M€** / carte.
 
 **Repères :** atteindre le seuil coûte ≈ **45–55 M€**, alors que le revenu légal sur ~11 manches ≈ **40 M€** : jouer propre **plafonne** juste en dessous → il **faut** un peu de corruption pour passer le seuil, mais chaque carte sale stockée est un angle d'attaque, et chaque attaque coûte de l'argent qu'on ne met pas dans les voix.
@@ -264,7 +264,7 @@ Tu peux être attaqué sur **4 fronts**, et tu ne peux pas tous les protéger (4
 Setup volontairement **épuré** :
 
 - **La pioche commune « Les Combines »** : 104 cartes, face cachée, dos uniforme (à scinder en 2-3 piles identiques autour de la table).
-- **Le marché de Votants** : pioche de 42 blocs uniques, dont **~6 à 8 visibles** dans un présentoir **tournant** (pas un étal de 42).
+- **Le marché d'Électeurs** : pioche de 42 blocs uniques, dont **~6 à 8 visibles** dans un présentoir **tournant** (pas un étal de 42).
 - **Une roulette d'argent par joueur** (0 → 80 M€, incrément au million). Remplace les billets ; argent visible.
 - **Une piste de score commune** graduée **0 à 28**, avec **un meeple/pion par joueur**. *(Seul composant ajouté au setup épuré — il protège la lisibilité de la course, voir §11.)*
 - **Une zone « casier » 4 fronts** devant chaque joueur (un simple tapis, ou rien) pour empiler les cartes corruption par front.
@@ -274,7 +274,7 @@ Setup volontairement **épuré** :
 
 ## 10. Équilibrage 2–6 joueurs (vérifié par simulation)
 
-Les votants étant des **blocs uniques** (pool fixe de 161 voix), l'électorat se partage entre les partis : plus on est nombreux, moins chacun peut amasser. Le **seuil baisse donc avec la table : 30 − N**. La dénonciation reste rare (gated par la pioche) et contrable (Élément de langage). Garde-fous : jeton premier joueur tournant, **1 scandale subi par manche**, et l'épuisement du marché. Résultats sur 1 500–3 000 parties/config :
+Les électeurs étant des **blocs uniques** (pool fixe de 161 voix), l'électorat se partage entre les partis : plus on est nombreux, moins chacun peut amasser. Le **seuil baisse donc avec la table : 30 − N**. La dénonciation reste rare (gated par la pioche) et contrable (Élément de langage). Garde-fous : jeton premier joueur tournant, **1 scandale subi par manche**, et l'épuisement du marché. Résultats sur 1 500–3 000 parties/config :
 
 | Joueurs | Seuil | Durée moyenne | Victoires par le seuil | Équité entre sièges |
 |---|---|---|---|---|
@@ -292,7 +292,7 @@ Les votants étant des **blocs uniques** (pool fixe de 161 voix), l'électorat s
 
 - [x] **Pioche commune** : oui — un paquet unique « Les Combines » de **104 cartes** alimente toute la table (rareté + compétition).
 - [x] **Main de 5** + **Recycler** (1 action pour défausser 1-2 et repiocher). Revenu **+3 auto**.
-- [x] **Seuil** : **30 − nombre de joueurs** (28/27/26/25/24). Baisse avec la table car les votants sont des blocs uniques (pool fixe).
+- [x] **Seuil** : **30 − nombre de joueurs** (28/27/26/25/24). Baisse avec la table car les électeurs sont des blocs uniques (pool fixe).
 - [x] **Modèle de dénonciation** : corruption **stockée à malus imprimé** ; dénoncer fait sauter **une carte** ; **1 scandale subi par manche**.
 - [x] **Défenses** : **Protection** (5 M€), **Blanchiment** (3 M€), **Élément de langage** (réactif, annule un scandale).
 - [x] **Dénoncer = 2 M€** (l'accusateur ne gagne pas de voix).
@@ -331,11 +331,11 @@ Les votants étant des **blocs uniques** (pool fixe de 161 voix), l'électorat s
 **Ce qui a changé (matérialisation seulement) :**
 - L'argent passe des **billets** à une **roulette individuelle (0–80 M€)** par joueur — §4C, §9.
 - Les voix se lisent désormais sur une **piste de score commune (0–28) avec un meeple par joueur**, au lieu de compter les cartes — §4D, §5, §7, §9.
-- Le marché de votants devient un **présentoir tournant (~8 cartes visibles)** au lieu d'étaler les 42 — §4B, §5, §9.
+- Le marché d'électeurs devient un **présentoir tournant (~8 cartes visibles)** au lieu d'étaler les 42 — §4B, §5, §9.
 - La boucle (§3) et le tour de jeu (§7) mentionnent désormais **avancer / reculer son pion** à l'achat et à la dénonciation.
 
 **Ce qui n'a PAS bougé (économie calibrée intacte) :**
-- Aucune valeur chiffrée modifiée : coûts des votants (4/8/12/13), voix (2/4/6/7), malus de corruption (−1/−2/−3/−4), prix des actions (dénoncer 2, protéger 5, blanchir 3), départ 7 M€, revenu +3/tour, seuil **30 − N**, main de 5.
+- Aucune valeur chiffrée modifiée : coûts des électeurs (4/8/12/13), voix (2/4/6/7), malus de corruption (−1/−2/−3/−4), prix des actions (dénoncer 2, protéger 5, blanchir 3), départ 7 M€, revenu +3/tour, seuil **30 − N**, main de 5.
 - Les 42 blocs uniques, les 104 « Combines », les incompatibilités et l'équilibrage par simulation restent identiques.
 - « Les Combines » (pioche commune face cachée) : inchangée.
 
@@ -348,7 +348,7 @@ Les votants étant des **blocs uniques** (pool fixe de 161 voix), l'électorat s
 
 ### 15.1 Synergies de coalition (la carotte)
 
-Chaque bloc votant appartient à une **famille politique** (imprimée sur la carte, comme l'incompatibilité). Réunir plusieurs blocs d'une même famille rapporte un **bonus fort** :
+Chaque bloc électeur appartient à une **famille politique** (imprimée sur la carte, comme l'incompatibilité). Réunir plusieurs blocs d'une même famille rapporte un **bonus fort** :
 
 - **Coalition complète = 3 blocs d'une même famille → +3 voix** (bonus immédiat, avance ton pion).
 - **Chaque bloc supplémentaire** de cette famille (4ᵉ, 5ᵉ…) → **+1 voix** de plus.
@@ -388,7 +388,7 @@ Transfert de **voix** (la carte bloc ne change pas de main ; on déplace les pio
 
 - Les synergies **gonflent les voix** (≈ +3 par coalition complétée) ; il faut donc **remonter le seuil**. Valeur **provisoire : 32 − N** (au lieu de 30 − N), **à confirmer par `simulate()`** une fois les features codées, avec une IA qui **vise activement les coalitions** (sinon l'inflation est sous-estimée).
 - Le vol est **zéro-somme** (pas d'inflation de voix) mais ajoute de la friction → vérifier que la durée reste ~10-12 manches et que ≥90 % des parties finissent par le seuil.
-- **L'économie d'argent reste intacte** : coûts des votants, revenu, départ, prix des actions inchangés.
+- **L'économie d'argent reste intacte** : coûts des électeurs, revenu, départ, prix des actions inchangés.
 
 ---
 
@@ -400,11 +400,11 @@ Transfert de **voix** (la carte bloc ne change pas de main ; on déplace les pio
 - **Corruption CACHÉE** : les cartes de financement (propres ET sales) se jouent **face cachée** dans ton casier, rangées par front.
 - **Financement PROPRE** ajouté : de l'argent sûr, non dénonçable (brouille la lecture).
 - **Dénonciation = perte d'ARGENT** (plus de voix). Tu désignes **un front** de la cible ; touché, elle perd **toute sa corruption cachée de ce front** (pari : sale ou juste des leurres ?).
-- **Voix lues sur les cartes** votant (face visible). Piste de score = simple aide de lecture (facultative).
+- **Voix lues sur les cartes** électeur (face visible). Piste de score = simple aide de lecture (facultative).
 - **Asymétrie de parti = FAMILLE INTERDITE SECRÈTE** : chaque parti a une famille qu'il ne peut pas acheter, **connue de lui seul** (remplace pouvoirs visibles + objectifs à points — l'asymétrie reste 100 % cachée).
-- **Débauchage = une carte** (vol de voix) : la **victime choisit** quel votant elle cède.
-- **Incompatibilités renforcées** entre votants → progression plus lente, coalitions plus dures à compléter.
-- **Deck de votants : 57 blocs uniques** (8 familles, ~7 par famille).
+- **Débauchage = une carte** (vol de voix) : la **victime choisit** quel électeur elle cède.
+- **Incompatibilités renforcées** entre électeurs → progression plus lente, coalitions plus dures à compléter.
+- **Deck d'électeurs : 57 blocs uniques** (8 familles, ~7 par famille).
 - Conservés/adaptés : familles → coalitions (+voix), défenses.
 
 ## 16.2 L'argent (roulette individuelle 0–80, visible)
@@ -439,17 +439,17 @@ Revenu auto **+3 M€/tour**. On se finance en jouant une carte **face cachée**
 **Ratio : ~2 cartes SALES pour 1 PROPRE** — règle le niveau de bluff (assez de leurres pour douter, corruption dominante).
 
 ## 16.3 Les voix (sur les cartes)
-Les **votants restent face visible** devant toi : **voix = somme de tes cartes votant** (+ bonus de coalition, voir 16.6). Lecture directe par tous. *(Une piste de score commune reste recommandée comme aide de lecture, mais n'est plus la source de vérité.)*
+Les **électeurs restent face visible** devant toi : **voix = somme de tes cartes électeur** (+ bonus de coalition, voir 16.6). Lecture directe par tous. *(Une piste de score commune reste recommandée comme aide de lecture, mais n'est plus la source de vérité.)*
 
 ## 16.4 La dénonciation = un PARI qui frappe l'argent (sur un FRONT entier)
 **Dénoncer** (2 M€) : tu désignes un rival **et UN de ses trois fronts** (Justice / Presse / Finances). Son casier est **totalement invisible** — tu ne vois ni le contenu, ni même le nombre de cartes : c'est un pari **à l'aveugle** (a-t-il fraudé là… ou pas du tout ?) :
-- **Touché** (au moins une carte sale sur ce front) → **scandale** : la cible perd, en argent, la **SOMME de TOUTES ses cartes sales de ce front** (toutes défaussées). Elle paie d'abord sur sa **roulette** ; **si le cash ne suffit pas**, elle paie le manque en **rendant des votants de SON choix** (≈ 2 M€ / voix) qui **retournent au marché**.
+- **Touché** (au moins une carte sale sur ce front) → **scandale** : la cible perd, en argent, la **SOMME de TOUTES ses cartes sales de ce front** (toutes défaussées). Elle paie d'abord sur sa **roulette** ; **si le cash ne suffit pas**, elle paie le manque en **rendant des électeurs de SON choix** (≈ 2 M€ / voix) qui **retournent au marché**.
 - **Raté** (le front n'a que des leurres propres, ou il est vide/protégé) → **échec** : l'accusateur perd **juste ses 2 M€ de mise** (et il a cramé son action). *(Décision EJ, 2026-07 : plus d'amende de diffamation versée à la cible — ça décourageait trop de dénoncer.)* Dénoncer reste un pari (2 M€ + une action pour rien si tu te trompes), mais sans récompenser la cible.
 - **Un seul scandale subi par manche** (anti-acharnement).
 
 > **Le rôle des leurres propres :** empilés sur un front, ils gonflent le compteur (les autres voient une pile épaisse sans savoir ce qu'elle vaut). Un front qui n'a **que** du propre appâte une dénonciation **ratée** → l'attaquant perd sa mise pour rien. C'est le bluff : cacher son sale, ou faire croire qu'on en a.
 
-**Le frein anti-meneur (clé du modèle) :** plus tu as converti d'argent en voix, **moins tu as de cash** → quand on te dénonce, tu paies en **rendant des votants** → tu perds des voix. **Le frein se cible donc tout seul sur le meneur.** À l'inverse, planquer du cash sale = se rendre dénonçable sans avancer : double peine.
+**Le frein anti-meneur (clé du modèle) :** plus tu as converti d'argent en voix, **moins tu as de cash** → quand on te dénonce, tu paies en **rendant des électeurs** → tu perds des voix. **Le frein se cible donc tout seul sur le meneur.** À l'inverse, planquer du cash sale = se rendre dénonçable sans avancer : double peine.
 
 **Défenses** (3 catégories → 3 protections) :
 - **Protection** (5 M€) — bouclier permanent sur une catégorie : toute dénonciation y rate. Une par catégorie : **Juge acheté** (Justice), **Médias corrompus** (Presse), **Compte offshore** (Finances). **La protection est PUBLIQUE** : les adversaires voient quelles catégories tu as protégées (une dénonciation dessus est un ratage assuré).
@@ -467,15 +467,15 @@ En début de partie, chaque joueur reçoit **1 carte Parti face cachée** (aléa
 
 ## 16.6 Familles, coalitions, incompatibilités & vol
 - **Familles** : 8 familles (voir §15.1), **57 blocs uniques** répartis dessus. La plupart des familles ont au moins un **gros bloc (12 M€ / 6 voix)** ; quelques familles n'en ont pas (déséquilibre thématique assumé). **3 blocs d'une même famille = +3 voix**, puis **+1 par bloc** en plus.
-- **Incompatibilités renforcées** : de nombreuses **paires de votants s'excluent** (tu ne peux pas détenir les deux — ex. Chasseurs × Animalistes, Patronat × CGT, Flics × Émeutiers…). Ça ralentit la course aux voix, oblige à choisir sa ligne, et **allonge la partie**. *(À l'échelle du moteur : une liste de paires interdites ; à l'achat, on refuse un bloc incompatible avec un bloc déjà détenu.)*
+- **Incompatibilités renforcées** : de nombreuses **paires d'électeurs s'excluent** (tu ne peux pas détenir les deux — ex. Chasseurs × Animalistes, Patronat × CGT, Flics × Émeutiers…). Ça ralentit la course aux voix, oblige à choisir sa ligne, et **allonge la partie**. *(À l'échelle du moteur : une liste de paires interdites ; à l'achat, on refuse un bloc incompatible avec un bloc déjà détenu.)*
 - **Coalition complète = électorat fidèle → involable** (protégé du vol). Si la famille est ta **cible** secrète (§16.5), la coalition rapporte **+3 voix de plus**.
-- **Débauchage = une CARTE** (vol de voix) : tu la joues sur un rival ; **c'est la victime qui choisit** quel **votant isolé** (hors coalition complète) elle te cède — le bloc passe dans ta zone (tu gagnes ses voix, elle les perd). Partage le plafond « 1 attaque subie / manche » avec la dénonciation. *(Une seule carte de vol : l'ancienne « OPA » a été fusionnée dans Débauchage.)*
+- **Débauchage = une CARTE** (vol de voix) : tu la joues sur un rival ; **c'est la victime qui choisit** quel **électeur isolé** (hors coalition complète) elle te cède — le bloc passe dans ta zone (tu gagnes ses voix, elle les perd). Partage le plafond « 1 attaque subie / manche » avec la dénonciation. *(Une seule carte de vol : l'ancienne « OPA » a été fusionnée dans Débauchage.)*
 
 ## 16.7 Économie & seuil (calibré par simulation v0.7)
 - Départ **7 M€**, revenu **+3/tour**, main **5**, garde-fou **~40 manches** (jamais atteint en pratique).
-- Votants : Petit **4/2**, Moyen **8/4**, Gros **12/6**. **Deck 57 blocs uniques** (8 familles, ~7 par famille).
+- Électeurs : Petit **4/2**, Moyen **8/4**, Gros **12/6**. **Deck 57 blocs uniques** (8 familles, ~7 par famille).
 - **Seuil de victoire = 45 voix, FIXE pour tous les nombres de joueurs (2 à 6).**
-- Pourquoi un seuil **fixe marche ici** : quand on dénonce, la cible qui manque de cash **rend des votants** qui **retournent au marché** → le marché **ne se vide pas**, la partie tient ~15 manches, et chacun a le temps d'atteindre 45 même à 6 joueurs. (Un deck fixe sans recirculation aurait forcé un seuil dégressif ; ce n'est pas le cas.)
+- Pourquoi un seuil **fixe marche ici** : quand on dénonce, la cible qui manque de cash **rend des électeurs** qui **retournent au marché** → le marché **ne se vide pas**, la partie tient ~15 manches, et chacun a le temps d'atteindre 45 même à 6 joueurs. (Un deck fixe sans recirculation aurait forcé un seuil dégressif ; ce n'est pas le cas.)
 - Coûts d'attaque : **dénoncer 2 M€** (mise perdue si raté, rien à la cible) · **Débauchage** = cartes.
 - **Résultats `simulate()` (moteur réel, 57 blocs, ordre de tour fixe)** : **~100 % par le seuil** (96 % à 6 j.), **~15-16 manches** quel que soit le nombre de joueurs, voix du gagnant ≈ 46. La dénonciation « front entier » + les incompatibilités gardent la course disputée.
 - Le seuil est réglable dans `src/engine.js` (`const SEUIL_VOIX = 45`).

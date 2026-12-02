@@ -18,11 +18,11 @@ On rend **la corruption invisible**. Tout le monde voit l'argent d'un joueur mon
 - Tu désignes une cible **et un front** (Justice / Presse / Rue / Finances) — c'est un pari. On révèle la/les carte(s) de ce front :
   - **Touché** (carte sale sur ce front) → la cible **perd de l'argent** (malus imprimé en M€), la carte saute (scandale consommé).
   - **Raté** (front propre / aucune carte sale là) → **échec**, l'accusateur perd sa mise (et c'est tout le sel : tu peux te planter).
-- **Si la cible ne peut pas payer en cash**, elle paie en **rendant des cartes votant** (à hauteur de la dette) → ces blocs **retournent dans la pioche/le marché** (et peuvent être rachetés plus tard).
+- **Si la cible ne peut pas payer en cash**, elle paie en **rendant des cartes électeur** (à hauteur de la dette) → ces blocs **retournent dans la pioche/le marché** (et peuvent être rachetés plus tard).
 - **Remplace** : la dénonciation qui faisait perdre des voix.
 
 ### 3. Plus de compteur de voix : on lit les cartes
-- Les **votants restent face visible** devant chaque joueur. Les voix = la **somme de tes cartes votant**, lisible par tous.
+- Les **électeurs restent face visible** devant chaque joueur. Les voix = la **somme de tes cartes électeur**, lisible par tous.
 - La piste de score 0-28 saute (ou devient optionnelle). *(⚠️ voir « à trancher » : je pousserais pour en garder une version légère, sinon on ne voit plus qui mène d'un coup d'œil — or c'est ce qui déclenche les dénonciations au bon moment.)*
 - **Remplace/ajuste** : la piste de score commune.
 
@@ -33,11 +33,11 @@ On rend **la corruption invisible**. Tout le monde voit l'argent d'un joueur mon
 - **Remplace/fusionne** : le choix de parti ouvert **+** les cartes Objectif secret séparées. Une pierre deux coups, et une 2ᵉ couche de mystère (« quel est son rôle ? »).
 
 ### 5. Plus d'immunité pour les thésauriseurs de cash sale
-- L'immunité « électorat fidèle » protège tes **votants** du vol, mais **pas ton argent** : le cash sale est toujours dénonçable.
-- Un joueur qui **accumule de l'argent par corruption sans acheter de voix** n'a pas de cartes votant → **aucune protection**, totalement exposé. → on est forcé de convertir l'argent en voix (la boucle du jeu) au lieu de planquer du cash.
+- L'immunité « électorat fidèle » protège tes **électeurs** du vol, mais **pas ton argent** : le cash sale est toujours dénonçable.
+- Un joueur qui **accumule de l'argent par corruption sans acheter de voix** n'a pas de cartes électeur → **aucune protection**, totalement exposé. → on est forcé de convertir l'argent en voix (la boucle du jeu) au lieu de planquer du cash.
 
 ### 6. Recyclage des blocs
-- Les votants rendus (paiement de dénonciation) **reviennent au marché** → le pool de blocs n'est plus strictement fini, il tourne. (Effet de bord à surveiller en simu : ça pourrait desserrer la contrainte à 6 joueurs.)
+- Les électeurs rendus (paiement de dénonciation) **reviennent au marché** → le pool de blocs n'est plus strictement fini, il tourne. (Effet de bord à surveiller en simu : ça pourrait desserrer la contrainte à 6 joueurs.)
 
 ---
 
@@ -56,7 +56,7 @@ On rend **la corruption invisible**. Tout le monde voit l'argent d'un joueur mon
 5. **Protection / Blanchiment / Élément de langage** : à ré-adapter (protéger un front = dénonciation auto-ratée ; blanchir = rendre une carte sale « propre » ; élément de langage = annuler une dénonciation).
 
 ## ⚠️ Le vrai risque à régler : est-ce que ça freine encore le meneur ?
-Si la dénonciation ne coûte que de l'**argent**, un meneur **riche en cash** ne perd pas de voix → il peut s'échapper (les voix sont dans ses cartes, à l'abri tant qu'il peut payer). Le frein ne mord vraiment que sur les joueurs **cash-pauvres** (qui doivent rendre des votants). **Pistes** : malus en argent assez gros pour faire mal, ou la dénonciation force *aussi* un petit recul de voix, ou un plafond de cash. **À calibrer absolument en simulation.**
+Si la dénonciation ne coûte que de l'**argent**, un meneur **riche en cash** ne perd pas de voix → il peut s'échapper (les voix sont dans ses cartes, à l'abri tant qu'il peut payer). Le frein ne mord vraiment que sur les joueurs **cash-pauvres** (qui doivent rendre des électeurs). **Pistes** : malus en argent assez gros pour faire mal, ou la dénonciation force *aussi* un petit recul de voix, ou un plafond de cash. **À calibrer absolument en simulation.**
 
 ## Verdict
 C'est une **vraie refonte** (le frein, l'info cachée, la lecture de la victoire changent), pas un ajout. Je la traiterais comme une **branche v0.6 à prototyper à part**, pas un patch sur la base calibrée. Sur le fond : j'adore la corruption cachée + la dénonciation-pari + le rôle 2-en-1. Je résisterais juste à supprimer totalement la piste de score, et il faut régler le « frein anti-meneur » ci-dessus avant de s'engager.

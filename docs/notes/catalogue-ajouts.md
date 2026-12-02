@@ -37,7 +37,7 @@
 - **Compat. maths** : ⚠️ enchère = flux d'argent + voix. **Vu dans : A, C.**
 
 **Escalade de fin de partie (« Dernière ligne droite »)** *(King of Tokyo)*
-- **Description** : quand un joueur dépasse un palier (ex. 18 sur la piste), on retourne une carte qui accélère la fin : revenus +5/tour, votants restants +1 voix, dénonciations reculent de 2 au lieu de 1.
+- **Description** : quand un joueur dépasse un palier (ex. 18 sur la piste), on retourne une carte qui accélère la fin : revenus +5/tour, électeurs restants +1 voix, dénonciations reculent de 2 au lieu de 1.
 - **Ressort addictif** : accélération finale → comeback possible + tension, anti-fin molle.
 - **Remplace / restructure** : ajout de fin de partie.
 - **Coût / équilibrage** : faible. Risque faible.
@@ -65,9 +65,9 @@
 - **Compat. maths** : ⚠️ gros swing de voix. **Vu dans : C.**
 
 **Tarification adaptative des blocs (rétroaction négative)** *(Power Grid)*
-- **Description** : le coût d'un bloc de votants dépend de ta **position sur la piste** : le meneur paie plus cher, le retardataire moins.
+- **Description** : le coût d'un bloc d'électeurs dépend de ta **position sur la piste** : le meneur paie plus cher, le retardataire moins.
 - **Ressort addictif** : anti-*runaway leader* passif (sans punir socialement) → la course reste serrée → on rejoue.
-- **Remplace / restructure** : ajuste le coût fixe des votants.
+- **Remplace / restructure** : ajuste le coût fixe des électeurs.
 - **Coût / équilibrage** : moyen. Risque moyen.
 - **Ton** : ✅ (« plus t'es haut, plus ça coûte de corrompre »).
 - **Compat. maths** : ⚠️ touche l'argent + l'équilibre. **Vu dans : C.**
@@ -129,7 +129,7 @@
 - **Compat. maths** : ⚠️ chaque pouvoir touche voix/argent → re-sim cas par cas. **Vu dans : A, B, C.**
 
 **Conseiller drafté chaque manche** *(Citadelles)*
-- **Description** : en plus de ton parti fixe, tu draftes un « Conseiller » dans une rivière de 6 (Spin doctor : +1 dénonciation ; Trésorier : +2 M€ ; Lobbyiste : 1er votant −2 M€…). Tu en prends 1, tu passes le reste.
+- **Description** : en plus de ton parti fixe, tu draftes un « Conseiller » dans une rivière de 6 (Spin doctor : +1 dénonciation ; Trésorier : +2 M€ ; Lobbyiste : 1er électeur −2 M€…). Tu en prends 1, tu passes le reste.
 - **Ressort addictif** : micro-décision fraîche chaque manche + ciblage (prendre le rôle convoité).
 - **Remplace / restructure** : dynamise les 6 partis figés sans les supprimer.
 - **Coût / équilibrage** : faible-moyen. Risque faible.
@@ -157,7 +157,7 @@
 - **Compat. maths** : ✅ conceptuel (déjà autorisé au chat). **Vu dans : C.**
 
 **Vote législatif** *(A Game of Thrones, John Company)*
-- **Description** : périodiquement, un joueur propose une « loi » (règle temporaire) votée ensemble ou acceptée contre un pot-de-vin. Ex. « les achats de votants coûtent +1 M€ ce tour », « chacun doit payer 2 M€ pour gagner 2 voix ».
+- **Description** : périodiquement, un joueur propose une « loi » (règle temporaire) votée ensemble ou acceptée contre un pot-de-vin. Ex. « les achats d'électeurs coûtent +1 M€ ce tour », « chacun doit payer 2 M€ pour gagner 2 voix ».
 - **Ressort addictif** : pouvoir social direct + drama (débats, marchandages).
 - **Remplace / restructure** : introduit un vrai système de négociation politique (peut influencer taxes/seuils).
 - **Coût / équilibrage** : élevé en règles (allonge le jeu, AP) → à utiliser avec parcimonie.
@@ -177,7 +177,7 @@
 ## G. Modules de variance
 
 **Cartes d'Actualité / Événements / Scandale d'État** *(Pandemic, Dead of Winter, Root, John Company)*
-- **Description** : un deck commun d'événements politiques pioché régulièrement (chaque manche, ou quand un seuil/une manche sans dénonciation passe). Ex. « Crise économique : revenus −1 », « Manifestation : chacun perd un votant aléatoire », « Scandale médiatique : non protégés reculent », « Débat télévisé : dernier −1, premier +1 », « Lanceur d'alerte / hacker russe », « Grève générale contre la corruption ». Peut modifier les règles de la manche suivante.
+- **Description** : un deck commun d'événements politiques pioché régulièrement (chaque manche, ou quand un seuil/une manche sans dénonciation passe). Ex. « Crise économique : revenus −1 », « Manifestation : chacun perd un électeur aléatoire », « Scandale médiatique : non protégés reculent », « Débat télévisé : dernier −1, premier +1 », « Lanceur d'alerte / hacker russe », « Grève générale contre la corruption ». Peut modifier les règles de la manche suivante.
 - **Ressort addictif** : imprévu + narration émergente (la table réagit à la crise du moment) → brise les routines.
 - **Remplace / restructure** : réintègre — de façon structurée — le module d'événements retiré en v0.3 (§7).
 - **Coût / équilibrage** : faible (~10-20 cartes), modérer l'impact. Risque moyen si trop punitif.

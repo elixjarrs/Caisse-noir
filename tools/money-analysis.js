@@ -43,7 +43,7 @@ for (const N of NS) {
       nActions++;
       if (e.bal != null) { balSamples.push(e.bal); if (e.bal > indivMax) indivMax = e.bal; }
       const amt = Math.abs(e.delta);
-      if (e.type === 'fine_cash' || e.type === 'fine_votants') {
+      if (e.type === 'fine_cash' || e.type === 'fine_electeurs') {
         const s = e.info && e.info.saleSum; if (s) bump(fineAmounts, s);
         if (e.type === 'fine_cash' && amt) bump(payAmounts, amt);
       } else if (e.delta < 0) {
@@ -91,7 +91,7 @@ L(`Parties simulées : ${nGames}  (N=${NS.join(',')} × ${GAMES_PER_N})   mouvem
 L(`\n--- 1. LISTE DE PRIX : montants à PAYER (joueur → banque) ---`);
 const payRows = pct(payAmounts);
 L('  ' + fmtRow(payRows));
-L(`  (achats votants 4/8/12 · protéger 5 · blanchir 3 · dénoncer 2 · amendes = variables)`);
+L(`  (achats électeurs 4/8/12 · protéger 5 · blanchir 3 · dénoncer 2 · amendes = variables)`);
 
 L(`\n--- 2. montants ENCAISSÉS (banque → joueur) ---`);
 L('  ' + fmtRow(pct(recvAmounts)));

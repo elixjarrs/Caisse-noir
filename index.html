@@ -173,9 +173,9 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
 .ccat{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:800;
   background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:3px 8px}
 .ccat .warn{color:#e8a08c} .ccat .safe{color:#a8d3b2} .ccat .dim{color:#8a8168}
-/* votants : une collection de cartes d'électeurs face visible */
+/* électeurs : une collection de cartes face visible */
 .vgrid{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
-/* votants regroupés par famille, avec en-tête de famille toujours visible */
+/* électeurs regroupés par famille, avec en-tête de famille toujours visible */
 .vgrp{margin-bottom:9px}
 .vghead{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px;padding-bottom:2px;border-bottom:1px solid rgba(255,255,255,.12)}
 .vgfam{font-size:11.5px;font-weight:800;color:#e8dfc8}
@@ -189,7 +189,7 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
 .vcard .vv{position:absolute;top:2px;right:3px;font-size:9px;font-weight:800;color:var(--clean);font-family:Georgia,serif}
 .vcard.coal{border-top-color:var(--gold);box-shadow:0 0 0 2px var(--gold-d),0 2px 4px rgba(0,0,0,.3)}
 .vcard .lk{position:absolute;top:1px;left:3px;font-size:9px}
-/* couleur de bandeau par catégorie du casier (tag) reprise en haut de carte votant */
+/* couleur de bandeau par catégorie du casier (tag) reprise en haut de carte électeur */
 .vfam{margin:4px 0;line-height:1.25}
 .vfam.done{background:rgba(195,154,74,.16);border:1px solid rgba(156,124,52,.35);border-radius:7px;padding:3px 6px}
 /* rendu dans la modale (fond clair) → texte foncé et lisible */
@@ -232,7 +232,7 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
 .cface .c-flav{font-size:10.5px;font-style:italic;color:var(--ink-faint);border-top:1px dashed var(--paper-edge);padding-top:3px;margin-top:3px}
 .cface .ribbon{position:absolute;top:0;left:0;right:0;height:4px}
 .k-cor .ribbon{background:var(--sale)} .k-clean .ribbon{background:var(--clean)} .k-den .ribbon{background:var(--atk)}
-.k-pro .ribbon{background:var(--def)} .k-bla .ribbon{background:var(--bla)} .k-steal .ribbon{background:var(--steal)} .k-coup .ribbon{background:var(--coup)} .votant .ribbon{background:var(--gold-d)}
+.k-pro .ribbon{background:var(--def)} .k-bla .ribbon{background:var(--bla)} .k-steal .ribbon{background:var(--steal)} .k-coup .ribbon{background:var(--coup)} .electeur .ribbon{background:var(--gold-d)}
 .cface.big{width:272px;height:370px;padding:15px}
 .cface.big .c-name{font-size:20px}
 .cface.big .c-kind{font-size:11px}
@@ -242,7 +242,7 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
 .cface.big .c-stat{font-size:15px}
 .cface.big .c-rule{font-size:13.5px;margin-top:8px}
 .cface.big .c-flav{font-size:11.5px;padding-top:6px}
-/* votant marché (mini) */
+/* électeur marché (mini) */
 .mkc{width:clamp(116px,min(17vh,calc((100vw - 215px)/8)),190px);min-height:clamp(150px,20vh,206px);height:auto;cursor:pointer;transition:.14s;position:relative;z-index:1;container-type:inline-size}
 .mkc:hover{transform:translateY(-5px) scale(1.04);z-index:5}
 .mkc .cface{padding:9px 10px}
@@ -332,12 +332,12 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
   #recycleBtn,#endBtn{order:7;flex:1 1 46%}
   .deskword{display:none}   /* sur mobile : juste « Défausser » */
 
-  /* main d'abord (jouable), puis casier + votants côte à côte */
-  #myrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hand hand" "casier votants";gap:8px}
+  /* main d'abord (jouable), puis casier + électeurs côte à côte */
+  #myrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hand hand" "casier electeurs";gap:8px}
   #myrow>:nth-child(1){grid-area:casier}
   #myrow>:nth-child(2){grid-area:hand}
-  #myrow>:nth-child(3){grid-area:votants}
-  .sidebox{max-height:none;overflow:visible}   /* casier/votants à hauteur naturelle sur mobile (la page défile) */
+  #myrow>:nth-child(3){grid-area:electeurs}
+  .sidebox{max-height:none;overflow:visible}   /* casier/électeurs à hauteur naturelle sur mobile (la page défile) */
 
   /* la MAIN : rangée droite que l'on fait défiler — chaque carte se tape franchement */
   #handwrap{grid-area:hand;height:auto;display:block}
@@ -356,7 +356,7 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
 @media(max-width:400px){
   .hc{width:44vw}
   .mkc{width:clamp(96px,44vw,150px)}
-  #myrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"hand" "casier" "votants"}
+  #myrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"hand" "casier" "electeurs"}
 }
 
 /* ===================== HISTORIQUE DES PARTIES ===================== */
@@ -447,11 +447,11 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
     <div class="deckcol">
       <div class="minideck"><div class="stack" id="deckCombines"><i></i><i></i><i></i><span class="cnt"></span></div><div class="lbl">Combines</div></div>
       <div class="minideck"><div class="stack flat" id="deckDiscard"><i></i><span class="cnt"></span></div><div class="lbl">Défausse</div></div>
-      <div class="minideck"><div class="stack" id="deckVotants"><i></i><i></i><span class="cnt"></span></div><div class="lbl">Votants</div></div>
+      <div class="minideck"><div class="stack" id="deckElecteurs"><i></i><i></i><span class="cnt"></span></div><div class="lbl">Électeurs</div></div>
     </div>
     <div id="midcol">
       <div id="trackwrap"><div id="track"></div></div>
-      <div class="mklabel">🛒 Marché des votants — clique une carte pour zoomer</div>
+      <div class="mklabel">🛒 Marché des électeurs — clique une carte pour zoomer</div>
       <div id="market"></div>
       <div id="logstrip">📰 <span id="logmini"></span><span class="logmore" onclick="openJournal()">tout voir ↗</span></div>
     </div>
@@ -470,7 +470,7 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
     <div id="myrow">
       <div class="sidebox" onclick="openMyCasier()"><div class="ptitle">🗄️ Mes cartes face cachée — zoom ↗</div><div id="mycaser"></div></div>
       <div id="handwrap"><div id="hand"></div></div>
-      <div class="sidebox" onclick="openMyVotants()"><div class="ptitle">🗳️ Mes votants — zoom ↗</div><div id="myvots" class="votsum"></div></div>
+      <div class="sidebox" onclick="openMyElecteurs()"><div class="ptitle">🗳️ Mes électeurs — zoom ↗</div><div id="myvots" class="votsum"></div></div>
     </div>
   </div>
 </div>
@@ -522,7 +522,7 @@ const FLAVOR = {
   "Promesse intenable":"On rasera gratis.",
   "Renvoi d'ascenseur":"Un service en vaut deux.",
 };
-/* une phrase cliché par bloc votant (par clé) */
+/* une phrase cliché par bloc électeur (par clé) */
 const VOT_FLAVOR = {
   Patronat:"Ça ruissellera, promis.", Banquiers:"Trop gros pour tomber.", Retraités:"Eux, au moins, ils votent.",
   Rentiers:"Le travail, c'est pour les autres.", Héritiers:"Self-made, à la naissance.", Promoteurs:"Encore un champ, encore un parking.",
@@ -651,7 +651,7 @@ function legalMap(){
   const acts=(VIEW&&!VIEW.pending&&VIEW.currentPlayerId===NET.mySeat&&VIEW.legal)?VIEW.legal:[];
   const buy=new Set(),hand={},den=[],steal=[]; let canRecycle=false,canEnd=false;
   for(const a of acts){
-    if(a.type==="BUY_VOTANT") buy.add(a.marketIndex);
+    if(a.type==="BUY_ELECTEUR") buy.add(a.marketIndex);
     else if(a.type==="PLAY_DENOUNCE"){ den.push(a); pushm(hand,a.handIndex,a); }
     else if(a.type==="PLAY_STEAL"){ steal.push(a); pushm(hand,a.handIndex,a); }
     else if(a.type==="RECYCLE") canRecycle=true;
@@ -662,7 +662,7 @@ function legalMap(){
 }
 function pushm(o,k,v){ (o[k]=o[k]||[]).push(v); }
 function uiIncompat(bloc,owned){ for(const[a,b]of CN.INCOMPAT){ if(bloc===a&&owned.includes(b))return b; if(bloc===b&&owned.includes(a))return a; } return null; }
-function blocName(bloc){ const v=CN.VOTANTS.find(x=>x.bloc===bloc); return v?v.nom:bloc; }
+function blocName(bloc){ const v=CN.ELECTEURS.find(x=>x.bloc===bloc); return v?v.nom:bloc; }
 
 /* ===================== CARTES (faces papier) ===================== */
 function cardKindLabel(c){
@@ -700,7 +700,7 @@ function cardFaceHTML(c,big){
 }
 function votFaceHTML(c,big){
   const inc=incompatNames(c.bloc);
-  return `<div class="cface votant${big?" big":""}"><span class="ribbon"></span>
+  return `<div class="cface electeur${big?" big":""}"><span class="ribbon"></span>
     <span class="c-name">${esc(c.nom)}</span>
     <div class="c-kind" style="color:var(--gold-d)">${FAM_ART[c.family]||"👥"} ${esc(c.family||"Indépendant")}</div>
     <div class="c-flav" style="border:none;padding:0;margin:6px 0 0;text-align:center">« ${VOT_FLAVOR[c.bloc]||"…"} »</div>
@@ -724,7 +724,7 @@ function render(){
   if(NET.online) $("#roomPill").textContent="Table "+NET.room;
   const ti=$("#turninfo");
   if(VIEW.over){ ti.className=""; ti.textContent="Partie terminée."; }
-  else if(VIEW.pending){ ti.className="final"; ti.textContent=(VIEW.pending.kind==="cede"?"🎯 ":"⚖️ ")+seatName(VIEW.pending.playerId)+(VIEW.pending.kind==="cede"?" doit céder un électeur…":" doit rendre des votants…"); }
+  else if(VIEW.pending){ ti.className="final"; ti.textContent=(VIEW.pending.kind==="cede"?"🎯 ":"⚖️ ")+seatName(VIEW.pending.playerId)+(VIEW.pending.kind==="cede"?" doit céder un électeur…":" doit rendre des électeurs…"); }
   else if(isMine){ ti.className="mine"; ti.textContent=busy?"⏳ Envoi de ton action…":(VIEW.finalRound?"🏁 MANCHE FINALE — à toi de jouer !":"🎯 À toi de jouer !"); }
   else { ti.className=VIEW.finalRound?"final":""; ti.textContent=(VIEW.finalRound?"🏁 Manche finale — ":"⏳ ")+"au tour de "+seatName(VIEW.currentPlayerId); }
 
@@ -741,12 +741,12 @@ function render(){
     d.innerHTML=`<div class="ohead"><span class="dot" style="background:${seatColor(p.id)}"></span><span class="onm">${esc(seatName(p.id))}</span></div>
       <div class="ostats"><span class="v">${p.voix} voix</span><span class="m">${p.money} M€</span></div>
       ${protLine}
-      <div class="oinfo">🗄️ cartes cachées · 🃏 ${p.handCount} en main · 🗳️ ${p.votants.length} bloc${p.votants.length>1?"s":""}${p.coalitions.length?" · 🔒 "+p.coalitions.length+" coalition"+(p.coalitions.length>1?"s":""):""}</div>
+      <div class="oinfo">🗄️ cartes cachées · 🃏 ${p.handCount} en main · 🗳️ ${p.electeurs.length} bloc${p.electeurs.length>1?"s":""}${p.coalitions.length?" · 🔒 "+p.coalitions.length+" coalition"+(p.coalitions.length>1?"s":""):""}</div>
       <div class="oflag">${inDebt?"⚠️ subit une attaque…":acting?"▶ joue…":""}</div>`;
     opp.appendChild(d);
   });
 
-  setDeck("deckCombines",VIEW.deckCount); setDeck("deckDiscard",VIEW.discardCount); setDeck("deckVotants",VIEW.votantsLeft);
+  setDeck("deckCombines",VIEW.deckCount); setDeck("deckDiscard",VIEW.discardCount); setDeck("deckElecteurs",VIEW.electeursLeft);
 
   /* piste réglette */
   const tr=$("#track"); let h=`<div class="rail"></div>`;
@@ -790,16 +790,16 @@ function render(){
     return `<div class="ccat"><span class="tag ${frontClass[fr]}">${fr}</span>${st}</div>`;
   }).join("");
   $("#mycaser").innerHTML=`<div class="casier">${pile}<div class="casier-cats">${cats}</div></div>`;
-  // votants : collection de cartes d'électeurs (regroupées par famille, coalitions en or)
+  // électeurs : collection de cartes d'électeurs (regroupées par famille, coalitions en or)
   const stripArt=s=>s.replace(/^Les\s|^La\s|^Le\s|^L['’]/,"");
-  const byFam={}; me.votants.forEach(v=>{ const f=v.family||"—"; (byFam[f]=byFam[f]||[]).push(v); });
+  const byFam={}; me.electeurs.forEach(v=>{ const f=v.family||"—"; (byFam[f]=byFam[f]||[]).push(v); });
   const fams=Object.keys(byFam).sort((a,b)=>byFam[b].length-byFam[a].length);
-  $("#myvots").innerHTML=me.votants.length
+  $("#myvots").innerHTML=me.electeurs.length
     ? fams.map(f=>{ const list=byFam[f]; const done=me.coalitions.includes(f);
         return `<div class="vgrp${done?" done":""}"><div class="vghead"><span class="vgfam">${FAM_ART[f]||"👤"} ${esc(f)}</span><span class="vgn">${list.length}${done?" 🔒":""}</span></div>
           <div class="vgrid">${list.map(v=>`<div class="vcard${done?" coal":""}" title="${esc(v.nom)} · ${esc(f)}${done?" · coalition":""}"><span class="vv">${v.voix}</span>${done?'<span class="lk">🔒</span>':""}<span class="por">${FAM_ART[f]||"👤"}</span><span class="nm">${esc(stripArt(v.nom))}</span></div>`).join("")}</div></div>`;
       }).join("")
-    : `<span style="color:#a99f83">aucun votant acheté</span>`;
+    : `<span style="color:#a99f83">aucun électeur acheté</span>`;
 
   /* la main en éventail */
   const hand=$("#hand"); hand.innerHTML="";
@@ -874,24 +874,24 @@ function openMarketZoom(i){
     ${actBtn(canB,`Acheter (${c.cost} M€ → +${c.voix} voix)`,`buyMarket(${i})`)}
     <button class="btn ghost" style="border-color:var(--paper-edge);color:var(--ink-soft);margin-top:auto" onclick="hideModal()">Fermer</button></div></div>`);
 }
-function buyMarket(i){ hideModal(); submit({type:"BUY_VOTANT",marketIndex:i}); }
+function buyMarket(i){ hideModal(); submit({type:"BUY_ELECTEUR",marketIndex:i}); }
 
 function openSeatZoom(id){
   const p=VIEW.players.find(x=>x.id===id); if(!p) return;
   const shields=CN.FRONTS.filter(fr=>p.protect.includes(fr));
-  const vByFam={}; p.votants.forEach(v=>{ const f=v.family||"—"; (vByFam[f]=vByFam[f]||[]).push(v); });
+  const vByFam={}; p.electeurs.forEach(v=>{ const f=v.family||"—"; (vByFam[f]=vByFam[f]||[]).push(v); });
   const vfams=Object.keys(vByFam).sort((a,b)=>vByFam[b].length-vByFam[a].length);
-  const vl=p.votants.length
+  const vl=p.electeurs.length
     ? vfams.map(f=>{ const done=p.coalitions.includes(f);
         return `<div class="vfam ${done?"done":""}" style="margin:6px 0"><span class="vfhead">${FAM_ART[f]||"👤"} ${esc(f)} — <b>${vByFam[f].length}${done?" 🔒 coalition":""}</b></span>
           <div class="vlist" style="margin-top:3px">${vByFam[f].map(v=>`<span class="vchip${v.fidele?" fidele":""}">${esc(v.nom)} · ${v.voix}v</span>`).join("")}</div></div>`;
       }).join("")
-    : `<p class="muted small">Aucun votant.</p>`;
+    : `<p class="muted small">Aucun électeur.</p>`;
   showModal(`<h2>${esc(seatName(id))}</h2>
     <p class="small" style="margin:4px 0"><b style="color:var(--clean)">${p.voix} voix</b> · <b style="color:var(--gold-d)">${p.money} M€</b> · 🃏 ${p.handCount} cartes en main</p>
     <p class="small muted">🗄️ Cartes <b>face cachée</b> — tu ne vois ni le contenu ni le nombre de cartes.${shields.length?" Protégé : "+shields.map(f=>"🛡 "+f).join(", ")+".":""}</p>
     ${p.coalitions.length?`<p class="small" style="color:var(--gold-d);font-weight:800">🔒 Coalitions : ${p.coalitions.join(" · ")}</p>`:""}
-    <div class="small muted" style="margin-top:8px;font-weight:800;text-transform:uppercase">Ses votants (publics)</div>${vl}
+    <div class="small muted" style="margin-top:8px;font-weight:800;text-transform:uppercase">Ses électeurs (publics)</div>${vl}
     <div class="choices"><div class="choice" onclick="hideModal()">Fermer</div></div>`);
 }
 function openMyCasier(){
@@ -912,18 +912,18 @@ function openMyCasier(){
   showModal(`<h2>🗄️ Mes cartes face cachée — visibles de moi seul</h2><p class="muted small">Ta pile de financement secrète — <b>une seule pile</b>, rangée par catégorie de fraude. Les rivaux ne voient <b>rien</b> : ni le nombre de cartes, ni le contenu, seulement ton argent qui monte. Une dénonciation vise une <b>catégorie entière</b> : si elle touche une catégorie non protégée, tu perds tout ton argent sale de cette catégorie.</p>${piles}
     <div class="choices"><div class="choice" onclick="hideModal()">Fermer</div></div>`);
 }
-function openMyVotants(){
+function openMyElecteurs(){
   const me=VIEW.players.find(p=>p.id===NET.mySeat);
-  const byFam={}; me.votants.forEach(v=>{ const f=v.family||"—"; (byFam[f]=byFam[f]||[]).push(v); });
+  const byFam={}; me.electeurs.forEach(v=>{ const f=v.family||"—"; (byFam[f]=byFam[f]||[]).push(v); });
   const fams=Object.keys(byFam).sort((a,b)=>byFam[b].length-byFam[a].length);
-  const body=me.votants.length?fams.map(f=>{
+  const body=me.electeurs.length?fams.map(f=>{
       const list=byFam[f]; const done=me.coalitions.includes(f);
       const need=Math.max(0,3-list.length);
       const status=done?`🔒 coalition (${list.length} voix bonus)`:`${list.length}/3${need?` · encore ${need}`:""}`;
       return `<div class="vfam ${done?"done":""}" style="margin:8px 0"><span class="vfhead">${FAM_ART[f]||"👥"} ${esc(f)} — <b>${status}</b></span>
         <div class="vlist" style="margin-top:4px">${list.map(v=>`<span class="vchip${v.fidele?" fidele":""}">${v.fidele?"🔒 ":""}${esc(v.nom)} · ${v.voix}v</span>`).join("")}</div></div>`;
-    }).join(""):`<p class="muted small">Aucun votant acheté.</p>`;
-  showModal(`<h2>🗳️ Mes votants</h2><p class="muted small">3+ votants d'une même famille = <b>coalition</b> : voix bonus et blocs involables (on ne peut plus te les débaucher).</p>${body}
+    }).join(""):`<p class="muted small">Aucun électeur acheté.</p>`;
+  showModal(`<h2>🗳️ Mes électeurs</h2><p class="muted small">3+ électeurs d'une même famille = <b>coalition</b> : voix bonus et blocs involables (on ne peut plus te les débaucher).</p>${body}
     <div class="choices"><div class="choice" onclick="hideModal()">Fermer</div></div>`);
 }
 function openJournal(){
@@ -954,22 +954,22 @@ let payDebtSel=[];
 function openPayDebt(){ modalMode="paydebt"; payDebtSel=[]; renderPayDebt(); }
 function renderPayDebt(){
   const me=VIEW.players.find(p=>p.id===NET.mySeat); if(!me||!VIEW.pending){ hideModal(); return; }
-  const need=VIEW.pending.voixNeeded; const sel=payDebtSel.reduce((a,i)=>a+(me.votants[i]?me.votants[i].voix:0),0);
-  let h=`<h2>⚖️ Scandale ! Rends des votants</h2><p class="muted small">Ton cash ne suffit pas : rends des votants (retour au marché). Couvre <b>${need} voix</b> — perds-en le moins possible !</p><div class="choices">`;
-  me.votants.forEach((v,i)=>{ const s=payDebtSel.includes(i); h+=`<div class="choice${s?" sel":""}" onclick="togglePay(${i})">${s?"☑":"☐"} <b>${v.fidele?"🔒 ":""}${esc(v.nom)}</b> — ${v.voix} voix</div>`; });
+  const need=VIEW.pending.voixNeeded; const sel=payDebtSel.reduce((a,i)=>a+(me.electeurs[i]?me.electeurs[i].voix:0),0);
+  let h=`<h2>⚖️ Scandale ! Rends des électeurs</h2><p class="muted small">Ton cash ne suffit pas : rends des électeurs (retour au marché). Couvre <b>${need} voix</b> — perds-en le moins possible !</p><div class="choices">`;
+  me.electeurs.forEach((v,i)=>{ const s=payDebtSel.includes(i); h+=`<div class="choice${s?" sel":""}" onclick="togglePay(${i})">${s?"☑":"☐"} <b>${v.fidele?"🔒 ":""}${esc(v.nom)}</b> — ${v.voix} voix</div>`; });
   h+=`</div><p style="margin-top:10px;font-weight:800;color:${sel>=need?"var(--clean)":"var(--sale)"}">Sélectionné : ${sel} / ${need} voix</p>
-    <div class="btnrow"><button class="btn primary" onclick="confirmPayDebt()" ${sel>=need||me.votants.length===payDebtSel.length?"":"disabled"}>Rendre ces votants</button></div>`;
+    <div class="btnrow"><button class="btn primary" onclick="confirmPayDebt()" ${sel>=need||me.electeurs.length===payDebtSel.length?"":"disabled"}>Rendre ces électeurs</button></div>`;
   const m=$("#modal"); m.className="modal debt"; m.innerHTML=h; $("#overlay").style.display="flex";
 }
 function togglePay(i){ if(payDebtSel.includes(i)) payDebtSel=payDebtSel.filter(x=>x!==i); else payDebtSel.push(i); renderPayDebt(); }
-function confirmPayDebt(){ const idx=payDebtSel.slice(); modalMode=null; hideModal(); submitPending({type:"PAY_DEBT",votantIndexes:idx}); }
+function confirmPayDebt(){ const idx=payDebtSel.slice(); modalMode=null; hideModal(); submitPending({type:"PAY_DEBT",electeurIndexes:idx}); }
 
 function openCede(){
   modalMode="cede"; const me=VIEW.players.find(p=>p.id===NET.mySeat);
   const opts=(VIEW.legal||[]).filter(a=>a.type==="CEDE_BLOC");
   const attacker=VIEW.pending?seatName(VIEW.pending.attackerId):"?"; const opa=VIEW.pending&&VIEW.pending.mode==="opa";
   let h=`<h2>🎯 On te débauche un électeur !</h2><p class="muted small">${esc(attacker)} lance ${opa?"une <b>OPA</b> (tes meilleurs blocs)":"un <b>débauchage</b>"}. Choisis quel bloc <b>isolé</b> tu cèdes.</p><div class="choices">`;
-  opts.forEach(a=>{ const v=me.votants.find(x=>x.bloc===a.bloc); h+=`<div class="choice" onclick="confirmCede('${esc(a.bloc)}')"><b>${esc(v?v.nom:a.bloc)}</b> — ${v?v.voix:"?"} voix</div>`; });
+  opts.forEach(a=>{ const v=me.electeurs.find(x=>x.bloc===a.bloc); h+=`<div class="choice" onclick="confirmCede('${esc(a.bloc)}')"><b>${esc(v?v.nom:a.bloc)}</b> — ${v?v.voix:"?"} voix</div>`; });
   h+=`</div>`;
   const m=$("#modal"); m.className="modal debt"; m.innerHTML=h; $("#overlay").style.display="flex";
 }

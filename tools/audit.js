@@ -40,7 +40,7 @@ function simulateChunk(ns, gamesPerN, seedBase) {
       for (const e of st.ledger) {
         if (e.bal != null) { bump(A.bal, e.bal); if (e.bal > (pgMax[e.seat] || 0)) pgMax[e.seat] = e.bal; }
         const amt = Math.abs(e.delta);
-        if (e.type === 'fine_cash' || e.type === 'fine_votants') {
+        if (e.type === 'fine_cash' || e.type === 'fine_electeurs') {
           const ss = e.info && e.info.saleSum; if (ss) bump(A.fine, ss);
           if (e.type === 'fine_cash' && amt) { bump(A.pay, amt); bump(A.payCount, 'fine'); bump(A.paySum, 'fine', amt); }
         } else if (e.delta < 0) { bump(A.pay, amt); bump(A.payCount, e.type); bump(A.paySum, e.type, amt); }
@@ -76,7 +76,7 @@ function pctRows(h) { const tot = hcount(h); return hkeys(h).map(k => ({ amount:
 function minCards(amount, D) { const dp = new Array(amount + 1).fill(Infinity); dp[0] = 0; for (let a = 1; a <= amount; a++) for (const d of D) if (d <= a && dp[a - d] + 1 < dp[a]) dp[a] = dp[a - d] + 1; return dp[amount]; }
 function evalDenoms(D, dist) { let tot = 0, cov = 0, cs = 0; for (const k in dist) { const a = +k, n = dist[k]; tot += n; const mc = minCards(a, D); if (mc !== Infinity) { cov += n; cs += mc * n; } } return { D: D.join('/'), cov: +(100 * cov / tot).toFixed(1), cards: cov ? +(cs / cov).toFixed(2) : null }; }
 
-const TYPE_LABEL = { buy: 'Achat votant', protect: 'Protection', blanch: 'Blanchiment', denounce_stake: 'Mise dénonciation', fine: 'Amende (cash)',
+const TYPE_LABEL = { buy: 'Achat électeur', protect: 'Protection', blanch: 'Blanchiment', denounce_stake: 'Mise dénonciation', fine: 'Amende (cash)',
   income: 'Revenu de tour', finance_dirty: 'Financement SALE', finance_clean: 'Financement PROPRE' };
 
 /* --------------------------------- MAIN ----------------------------------- */
@@ -143,7 +143,7 @@ async function main() {
   L(`  ${'N'.padEnd(4)}${'manches'.padStart(9)}${'%seuil'.padStart(9)}${'voixVainq'.padStart(11)}${'écartSièges'.padStart(13)}${'dénonc/partie'.padStart(15)}`);
   for (const N of NS) { const p = T.perN[N]; const wins = NS.length && p.seat; const pcts = []; for (let s = 0; s < N; s++) pcts.push(100 * (p.seat[s] || 0) / p.games); const spread = Math.max(...pcts) - Math.min(...pcts);
     L(`  ${String(N).padEnd(4)}${(p.turns / p.games).toFixed(1).padStart(9)}${(100 * p.seuil / p.games).toFixed(0).padStart(8)}%${(p.winVoix / p.games).toFixed(1).padStart(11)}${(spread.toFixed(1) + ' pts').padStart(13)}${(p.den / p.games).toFixed(1).padStart(15)}`); }
-  L(`  (%seuil bas = trop de parties finies au garde-fou faute de votants ; écartSièges = avantage du 1er joueur.)`);
+  L(`  (%seuil bas = trop de parties finies au garde-fou faute d'électeurs ; écartSièges = avantage du 1er joueur.)`);
 
   // 7. Seuil recommandé (calibration) — piste de changement
   L(`\n──── 7. SEUIL RECOMMANDÉ par N (cible : ~44 tours, ≥90% par le seuil) ────`);

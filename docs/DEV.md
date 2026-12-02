@@ -15,8 +15,8 @@
   - `publicState(state, playerId) -> vue filtrée` *(masque les mains des autres : seulement `handCount`)*
   - `botChooseAction(state, playerId) -> action`
   - `playOutTurn(state, playerId)` *(joue tout le tour d'un joueur via l'IA)*
-  - `seuil(nPlayers)`, `simulate(...)`, et les constantes (`PARTIES`, `VOTANTS`, …)
-  - Types d'actions : `BUY_VOTANT`, `PLAY_FINANCE`, `PLAY_PROTECT`, `PLAY_BLANCH`, `PLAY_DENOUNCE`, `PLAY_COUP`, `RECYCLE`, `END_TURN` (détail en tête de `engine.js`).
+  - `seuil(nPlayers)`, `simulate(...)`, et les constantes (`PARTIES`, `ÉLECTEURS`, …)
+  - Types d'actions : `BUY_ELECTEUR`, `PLAY_FINANCE`, `PLAY_PROTECT`, `PLAY_BLANCH`, `PLAY_DENOUNCE`, `PLAY_COUP`, `RECYCLE`, `END_TURN` (détail en tête de `engine.js`).
 - `index.html` = démo locale jouable (UI + IA). **Sert de référence visuelle** : on réutilise son rendu (plateau, marché, main, journal) pour le client réseau.
 - `docs/REGLES.md` = règles complètes du jeu.
 
@@ -108,7 +108,7 @@ Boucle de jeu côté serveur :
 { "kind": "ready",      "value": true }
 { "kind": "addBot" }                          // hôte : ajoute un siège bot
 { "kind": "start" }                           // hôte uniquement
-{ "kind": "action",     "action": { "type": "BUY_VOTANT", "marketIndex": 3 } }
+{ "kind": "action",     "action": { "type": "BUY_ELECTEUR", "marketIndex": 3 } }
 { "kind": "rejoin",     "room": "PXR7", "token": "..." }   // reconnexion
 { "kind": "chat",       "text": "je te file 3 M€ si tu tapes Marco" }  // négo libre = chat
 ```
@@ -141,7 +141,7 @@ Boucle de jeu côté serveur :
 
 - **Repartir du rendu de la démo `index.html`** (le visuel plateau/marché/main/journal/dos de cartes est déjà fait et joli).
 - **Retirer** : le moteur local, les bots locaux, l'ordonnanceur temporisé. Le client ne calcule plus rien : il **reçoit `view` et l'affiche**.
-- **Brancher** : sur clic (acheter un votant, jouer une carte, dénoncer, recycler, finir le tour), envoyer `{ kind:'action', action:{...} }`. Utiliser le tableau `legal` reçu pour n'activer que les actions permises (et éviter les allers-retours d'erreur).
+- **Brancher** : sur clic (acheter un électeur, jouer une carte, dénoncer, recycler, finir le tour), envoyer `{ kind:'action', action:{...} }`. Utiliser le tableau `legal` reçu pour n'activer que les actions permises (et éviter les allers-retours d'erreur).
 - Écrans : **Accueil** (Créer / Rejoindre via champ code) → **Lobby** (pseudo, choix du parti, prêt, bouton Démarrer pour l'hôte, + bouton « Ajouter un bot ») → **Partie** (le plateau) → **Fin**.
 - Le lien partagé `?room=CODE` pré-remplit l'écran « Rejoindre ».
 - **Chat** : une simple zone texte (négociation libre).
@@ -165,7 +165,7 @@ Boucle de jeu côté serveur :
 
 - [ ] Depuis deux navigateurs différents (ou deux machines), on peut **créer une room, partager le lien, rejoindre, choisir un parti, démarrer**.
 - [ ] Chaque joueur **ne voit que sa main** ; les autres ne montrent qu'un **nombre** de cartes (vérifier dans l'onglet réseau qu'aucun `state` complet ni `seed` ne fuit).
-- [ ] Acheter un votant, se financer, **dénoncer un rival**, protéger, blanchir, recycler, finir son tour → tout passe par le serveur et se reflète chez tous.
+- [ ] Acheter un électeur, se financer, **dénoncer un rival**, protéger, blanchir, recycler, finir son tour → tout passe par le serveur et se reflète chez tous.
 - [ ] On peut **compléter une partie avec des bots** (sièges vides).
 - [ ] Un joueur qui recharge la page **retrouve sa partie** (rejoin par token).
 - [ ] Une partie va jusqu'à la **victoire au seuil** et l'affiche à tous.

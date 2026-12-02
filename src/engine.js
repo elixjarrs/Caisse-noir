@@ -7,23 +7,23 @@
  * MODÈLE v0.7 (règles : ../docs/REGLES.md §16, fait foi) — évolution de la v0.6 :
  *   1. DÉNONCIATION = pari sur un FRONT ENTIER : chaque front est une pile face cachée. On désigne
  *      un front ; la cible perd la SOMME de TOUTES ses cartes sales de ce front (cash, sinon rend
- *      des votants). Si le front n'a QUE du propre / est vide / protégé → RATÉ : l'accusateur perd
+ *      des électeurs). Si le front n'a QUE du propre / est vide / protégé → RATÉ : l'accusateur perd
  *      sa mise (2) — pas d'amende à la cible. Les leurres propres appâtent donc un ratage (bluff).
  *   2. PARTI = carte secrète à double face : une famille INTERDITE (jamais achetable) ET une
  *      famille CIBLE (+3 voix bonus si tu complètes une coalition de cette famille, en plus
  *      du bonus de coalition). Les deux sont connues du joueur seul. Cible ≠ interdite.
- *   3. DÉBAUCHAGE = CARTE : la VICTIME choisit quel votant ISOLÉ elle cède ; le bloc
+ *   3. DÉBAUCHAGE = CARTE : la VICTIME choisit quel électeur ISOLÉ elle cède ; le bloc
  *      (voix + famille) passe chez l'attaquant.
  *   4. INCOMPATIBILITÉS renforcées : paires exclusives (on ne peut pas détenir les deux).
- *   5. DECK VOTANTS 57 blocs uniques (7 par famille, Précaires 8), tiers 4/2, 8/4, 12/6.
+ *   5. DECK ÉLECTEURS 57 blocs uniques (7 par famille, Précaires 8), tiers 4/2, 8/4, 12/6.
  *   6. SEUIL = 45 voix (fixe, tous N ; calibré ~14-15 manches). Garde-fou 40 manches.
  *   7. FIN : atteindre le seuil verrouille la manche finale ; le plus de voix gagne.
  *  10. CONFIDENTIALITÉ : publicState masque le contenu du financement ET la famille interdite ;
  *      n'expose que l'argent + le NOMBRE de cartes par front.
  *
- * ACTIONS : BUY_VOTANT · PLAY_FINANCE · PLAY_FINANCE_CLEAN{front?} · PLAY_PROTECT · PLAY_BLANCH ·
+ * ACTIONS : BUY_ELECTEUR · PLAY_FINANCE · PLAY_FINANCE_CLEAN{front?} · PLAY_PROTECT · PLAY_BLANCH ·
  *   PLAY_DENOUNCE{targetId,front} · PLAY_STEAL{targetId} · RECYCLE · END_TURN
- *   PAY_DEBT{votantIndexes} (réaction du dénoncé) · CEDE_BLOC{bloc} (réaction de la victime d'un vol)
+ *   PAY_DEBT{electeurIndexes} (réaction du dénoncé) · CEDE_BLOC{bloc} (réaction de la victime d'un vol)
  * ============================================================================= */
 
 'use strict';
@@ -43,7 +43,7 @@ function marketVisibleFor(_n) { return 8; }
 
 const FRONTS = ['Justice', 'Presse', 'Finances'];
 
-/* ------------------------- VOTANTS : 8 familles, 57 blocs ------------------ */
+/* ------------------------- ÉLECTEURS : 8 familles, 57 blocs ------------------ */
 /* [nom, blocKey, tier]  — tier P=Petit(4/2) M=Moyen(8/4) G=Gros(12/6) */
 const FAMILY_DEF = {
   'Le Capital': [
@@ -88,13 +88,13 @@ const FAMILY_DEF = {
   ],
 };
 const TIERVAL = { P: { tier:'Petit', cost:4, voix:2 }, M: { tier:'Moyen', cost:8, voix:4 }, G: { tier:'Gros', cost:12, voix:6 } };
-const VOTANTS = [];
+const ELECTEURS = [];
 const FAMILIES = {};   // blocKey -> famille
 for (const fam in FAMILY_DEF) for (const [nom, bloc, t] of FAMILY_DEF[fam]) {
-  const v = TIERVAL[t]; VOTANTS.push({ nom, bloc, tier: v.tier, cost: v.cost, voix: v.voix, family: fam });
+  const v = TIERVAL[t]; ELECTEURS.push({ nom, bloc, tier: v.tier, cost: v.cost, voix: v.voix, family: fam });
   FAMILIES[bloc] = fam;
 }
-const VOTANT_BY_BLOC = {}; for (const v of VOTANTS) VOTANT_BY_BLOC[v.bloc] = v;
+const ELECTEUR_BY_BLOC = {}; for (const v of ELECTEURS) ELECTEUR_BY_BLOC[v.bloc] = v;
 const FAMILY_LIST = Object.keys(FAMILY_DEF);
 
 /* ------------------- INCOMPATIBILITÉS : paires EXCLUSIVES ------------------- */
@@ -153,13 +153,13 @@ function shuffle(arr, state) { for (let i = arr.length - 1; i > 0; i--) { const 
 
 /* ------------------------------- CONSTRUCTION ------------------------------ */
 function buildCombines() { const d = []; for (const c of COMBINES_DEF) { const { n, ...card } = c; for (let i = 0; i < n; i++) d.push({ ...card }); } return d; }
-function buildVotants() { return VOTANTS.map(v => ({ ...v })); }
+function buildElecteurs() { return ELECTEURS.map(v => ({ ...v })); }
 
 function newPlayer(id, name) {
   return {
     id, name: name || ('Joueur ' + (id + 1)),
     money: CONFIG.start, voix: 0,
-    votants: [], blocs: [],
+    electeurs: [], blocs: [],
     financ: { Justice: [], Presse: [], Finances: [] },   // piles ordonnées {clean,amount}
     protect: [], hand: [],
     attackedThisRound: false, denounceLaunched: 0, failedDenounce: [],
@@ -174,7 +174,7 @@ function createGame(opts = {}) {
     nPlayers, X: (opts.X != null ? opts.X : seuil(nPlayers)),
     marketVisible: opts.marketVisible || marketVisibleFor(nPlayers),
     turn: 0, order: [], currentIdx: 0, actionsLeft: 0,
-    deck: [], discard: [], votantDeck: [], market: [],
+    deck: [], discard: [], electeurDeck: [], market: [],
     players: [], over: false, winner: null, endReason: null,
     pending: null, endingTriggered: false, log: [], ledger: [],   // ledger = relevé structuré des flux d'argent
   };
@@ -182,7 +182,7 @@ function createGame(opts = {}) {
     state.players.push(newPlayer(i, (opts.names && opts.names[i]) || null));
   }
   state.deck = shuffle(buildCombines(), state);
-  state.votantDeck = shuffle(buildVotants(), state);
+  state.electeurDeck = shuffle(buildElecteurs(), state);
   refillMarket(state);
   for (const p of state.players) drawUp(state, p);
   for (const p of state.players) ledger(state, p.id, 'start', CONFIG.start, null);   // dotation de départ
@@ -193,14 +193,14 @@ function createGame(opts = {}) {
 /* ------------------------------ UTILITAIRES -------------------------------- */
 function log(state, msg, tag) { state.log.unshift({ t: state.turn, msg, tag: tag || null }); }
 // Relevé structuré d'un mouvement d'argent : delta signé + solde du joueur APRÈS le mouvement.
-// Types : start · income · buy · finance_dirty · finance_clean · protect · blanch · denounce_stake · fine_cash · fine_votants
+// Types : start · income · buy · finance_dirty · finance_clean · protect · blanch · denounce_stake · fine_cash · fine_electeurs
 function ledger(state, seat, type, delta, info) {
   const p = state.players.find(x => x.id === seat);
   state.ledger.push({ t: state.turn, seat, type, delta, bal: p ? p.money : null, info: info || null });
 }
 function current(state) { return state.order[state.currentIdx]; }
 function recompute(p) {
-  p.voix = Math.max(0, p.votants.reduce((a, x) => a + x.voix, 0) + coalitionBonus(p.blocs));
+  p.voix = Math.max(0, p.electeurs.reduce((a, x) => a + x.voix, 0) + coalitionBonus(p.blocs));
 }
 function finalScore(p) { return p.voix; }
 
@@ -209,10 +209,10 @@ function saleSumFront(p, fr) { return p.financ[fr].reduce((a, c) => a + (c.clean
 function biggestDirty(p) { let best = null; for (const fr of FRONTS) p.financ[fr].forEach((c, i) => { if (!c.clean && (!best || c.amount > best.amount)) best = { front: fr, idx: i, amount: c.amount }; }); return best; }
 function exposedSaleFronts(p) { return FRONTS.filter(fr => !p.protect.includes(fr) && saleSumFront(p, fr) > 0); }
 
-function refillMarket(state) { while (state.market.length < state.marketVisible && state.votantDeck.length > 0) state.market.push(state.votantDeck.pop()); }
+function refillMarket(state) { while (state.market.length < state.marketVisible && state.electeurDeck.length > 0) state.market.push(state.electeurDeck.pop()); }
 function drawUp(state, p) { while (p.hand.length < CONFIG.hand) { if (state.deck.length === 0) { if (state.discard.length === 0) break; state.deck = shuffle(state.discard, state); state.discard = []; } p.hand.push(state.deck.pop()); } }
 function discardFromHand(state, p, idx) { state.discard.push(p.hand[idx]); p.hand.splice(idx, 1); }
-function returnVotant(state, p, i) { const v = p.votants.splice(i, 1)[0]; if (v && v.bloc) { const bi = p.blocs.indexOf(v.bloc); if (bi >= 0) p.blocs.splice(bi, 1); if (VOTANT_BY_BLOC[v.bloc]) state.votantDeck.push({ ...VOTANT_BY_BLOC[v.bloc] }); } return v ? v.voix : 0; }
+function returnElecteur(state, p, i) { const v = p.electeurs.splice(i, 1)[0]; if (v && v.bloc) { const bi = p.blocs.indexOf(v.bloc); if (bi >= 0) p.blocs.splice(bi, 1); if (ELECTEUR_BY_BLOC[v.bloc]) state.electeurDeck.push({ ...ELECTEUR_BY_BLOC[v.bloc] }); } return v ? v.voix : 0; }
 
 /* ------------------------------- TOURS / MANCHES --------------------------- */
 function startRound(state) {
@@ -232,7 +232,7 @@ function endTurn(state) {
   state.currentIdx++;
   if (state.currentIdx < state.nPlayers) { beginTurn(state); return; }
   if (state.endingTriggered) { endGame(state, 'seuil'); return; }
-  if (state.turn >= CONFIG.guardrail || (state.votantDeck.length === 0 && state.market.length === 0)) { endGame(state, 'gardefou'); return; }
+  if (state.turn >= CONFIG.guardrail || (state.electeurDeck.length === 0 && state.market.length === 0)) { endGame(state, 'gardefou'); return; }
   startRound(state);
 }
 function endGame(state, reason) {
@@ -249,14 +249,14 @@ function legalActions(state, playerId) {
   if (state.pending) {
     if (state.pending.playerId === playerId) {
       const t = state.players.find(p => p.id === playerId);
-      if (state.pending.kind === 'debt') acts.push({ type: 'PAY_DEBT', votantIndexes: debtChoice(t, state.pending.voixNeeded) });
+      if (state.pending.kind === 'debt') acts.push({ type: 'PAY_DEBT', electeurIndexes: debtChoice(t, state.pending.voixNeeded) });
       else if (state.pending.kind === 'cede') cedeableBlocs(state, t, state.pending).forEach(b => acts.push({ type: 'CEDE_BLOC', bloc: b }));
     }
     return acts;
   }
   const p = current(state);
   if (!p || p.id !== playerId || state.actionsLeft <= 0) { if (p && p.id === playerId) acts.push({ type: 'END_TURN' }); return acts; }
-  state.market.forEach((c, i) => { if (canBuy(p, c).ok) acts.push({ type: 'BUY_VOTANT', marketIndex: i }); });
+  state.market.forEach((c, i) => { if (canBuy(p, c).ok) acts.push({ type: 'BUY_ELECTEUR', marketIndex: i }); });
   p.hand.forEach((card, i) => {
     if (card.kind === 'cor') acts.push({ type: 'PLAY_FINANCE', handIndex: i });
     else if (card.kind === 'clean') acts.push({ type: 'PLAY_FINANCE_CLEAN', handIndex: i });
@@ -291,7 +291,7 @@ function applyAction(state, playerId, action) {
   if (state.pending) {
     if (playerId !== state.pending.playerId) return fail(state, 'réaction en attente');
     const p = state.players.find(x => x.id === playerId);
-    if (state.pending.kind === 'debt' && action.type === 'PAY_DEBT') return doPayDebt(state, p, action.votantIndexes);
+    if (state.pending.kind === 'debt' && action.type === 'PAY_DEBT') return doPayDebt(state, p, action.electeurIndexes);
     if (state.pending.kind === 'cede' && action.type === 'CEDE_BLOC') return doCede(state, p, action.bloc);
     return fail(state, 'réaction attendue');
   }
@@ -301,7 +301,7 @@ function applyAction(state, playerId, action) {
   if (state.actionsLeft <= 0) return fail(state, "plus d'action");
   let res;
   switch (action.type) {
-    case 'BUY_VOTANT': res = doBuy(state, p, action.marketIndex); break;
+    case 'BUY_ELECTEUR': res = doBuy(state, p, action.marketIndex); break;
     case 'PLAY_FINANCE': res = doFinance(state, p, action.handIndex); break;
     case 'PLAY_FINANCE_CLEAN': res = doFinanceClean(state, p, action.handIndex, action.front); break;
     case 'PLAY_PROTECT': res = doProtect(state, p, action.handIndex); break;
@@ -322,7 +322,7 @@ function doBuy(state, p, idx) {
   const chk = canBuy(p, c); if (!chk.ok) return fail(state, 'achat impossible: ' + chk.why);
   p.money -= chk.cost; ledger(state, p.id, 'buy', -chk.cost, { bloc: c.bloc, nom: c.nom, voix: c.voix });
   if (!p.blocs.includes(c.bloc)) p.blocs.push(c.bloc);
-  p.votants.push({ nom: c.nom, bloc: c.bloc, voix: c.voix });
+  p.electeurs.push({ nom: c.nom, bloc: c.bloc, voix: c.voix });
   state.market.splice(idx, 1); refillMarket(state); recompute(p);
   log(state, `${p.name} achète ${c.nom} (+${c.voix} voix)`, 'buy');
   spend(state); return { ok: true, state };
@@ -373,25 +373,25 @@ function doDenounce(state, p, i, targetId, front) {   // frappe TOUTE la corrupt
   }
   // TOUCHÉ : la cible perd TOUTE la corruption du front (les cartes sales sautent)
   t.financ[front] = t.financ[front].filter(c => c.clean);
-  let byVotants = 0;
-  const cashPaid = Math.min(t.money, saleSum);   // part de l'amende réglée en cash (le reste, en votants rendus)
+  let byElecteurs = 0;
+  const cashPaid = Math.min(t.money, saleSum);   // part de l'amende réglée en cash (le reste, en électeurs rendus)
   if (t.money >= saleSum) t.money -= saleSum;
-  else { const shortfall = saleSum - t.money; t.money = 0; const need = Math.ceil(shortfall / 2); if (t.votants.length) { state.pending = { kind: 'debt', playerId: t.id, voixNeeded: need }; byVotants = need; } }
+  else { const shortfall = saleSum - t.money; t.money = 0; const need = Math.ceil(shortfall / 2); if (t.electeurs.length) { state.pending = { kind: 'debt', playerId: t.id, voixNeeded: need }; byElecteurs = need; } }
   if (cashPaid > 0) ledger(state, t.id, 'fine_cash', -cashPaid, { front, by: p.id, saleSum });
-  if (byVotants > 0) ledger(state, t.id, 'fine_votants', 0, { front, by: p.id, voixNeeded: byVotants, saleSum });
+  if (byElecteurs > 0) ledger(state, t.id, 'fine_electeurs', 0, { front, by: p.id, voixNeeded: byElecteurs, saleSum });
   t.attackedThisRound = true; recompute(t);
-  log(state, `${p.name} dénonce ${t.name} (${front}) : −${saleSum} M€${byVotants ? ` → rend des votants` : ''}`, 'denounce');
+  log(state, `${p.name} dénonce ${t.name} (${front}) : −${saleSum} M€${byElecteurs ? ` → rend des électeurs` : ''}`, 'denounce');
   return { ok: true, state };
 }
 function doPayDebt(state, p, idxs) {
   if (!state.pending || state.pending.kind !== 'debt' || state.pending.playerId !== p.id) return fail(state, 'pas de dette');
-  let list = (idxs || []).filter(i => i >= 0 && i < p.votants.length).sort((a, b) => b - a);
-  if (!list.length) { if (!p.votants.length) { state.pending = null; recompute(p); return { ok: true, state }; } return fail(state, 'choisis au moins un votant'); }
+  let list = (idxs || []).filter(i => i >= 0 && i < p.electeurs.length).sort((a, b) => b - a);
+  if (!list.length) { if (!p.electeurs.length) { state.pending = null; recompute(p); return { ok: true, state }; } return fail(state, 'choisis au moins un électeur'); }
   let need = state.pending.voixNeeded;
-  for (const i of list) { if (need <= 0) break; need -= returnVotant(state, p, i); }
+  for (const i of list) { if (need <= 0) break; need -= returnElecteur(state, p, i); }
   refillMarket(state); recompute(p);
-  if (need <= 0 || p.votants.length === 0) state.pending = null; else state.pending.voixNeeded = need;
-  log(state, `${p.name} rend des votants (scandale)`, 'denounce');
+  if (need <= 0 || p.electeurs.length === 0) state.pending = null; else state.pending.voixNeeded = need;
+  log(state, `${p.name} rend des électeurs (scandale)`, 'denounce');
   return { ok: true, state };
 }
 function doSteal(state, p, i, targetId) {   // débauchage : la VICTIME choisit le bloc
@@ -410,11 +410,11 @@ function doCede(state, victim, bloc) {   // la victime cède un bloc à l'attaqu
   const legal = cedeableBlocs(state, victim, state.pending);
   if (!legal.includes(bloc)) return fail(state, 'bloc non cédable');
   const attacker = state.players.find(x => x.id === state.pending.attackerId);
-  const vi = victim.votants.findIndex(v => v.bloc === bloc);
-  if (vi >= 0) victim.votants.splice(vi, 1);
+  const vi = victim.electeurs.findIndex(v => v.bloc === bloc);
+  if (vi >= 0) victim.electeurs.splice(vi, 1);
   const bi = victim.blocs.indexOf(bloc); if (bi >= 0) victim.blocs.splice(bi, 1);
-  const src = VOTANT_BY_BLOC[bloc];
-  if (attacker && !attacker.blocs.includes(bloc)) { attacker.blocs.push(bloc); attacker.votants.push({ nom: src.nom, bloc, voix: src.voix }); }
+  const src = ELECTEUR_BY_BLOC[bloc];
+  if (attacker && !attacker.blocs.includes(bloc)) { attacker.blocs.push(bloc); attacker.electeurs.push({ nom: src.nom, bloc, voix: src.voix }); }
   recompute(victim); if (attacker) recompute(attacker);
   state.pending = null;
   log(state, `${victim.name} cède ${src.nom} à ${attacker ? attacker.name : '?'}`, 'denounce');
@@ -437,7 +437,7 @@ function publicState(state, playerId) {
     currentPlayerId: state.over ? null : current(state).id,
     actionsLeft: state.actionsLeft, over: state.over, winner: state.winner, endReason: state.endReason,
     finalRound: state.endingTriggered, pending: state.pending ? { kind: state.pending.kind, playerId: state.pending.playerId, attackerId: state.pending.attackerId, mode: state.pending.mode, voixNeeded: state.pending.voixNeeded } : null,
-    deckCount: state.deck.length, discardCount: state.discard.length, votantsLeft: state.votantDeck.length,
+    deckCount: state.deck.length, discardCount: state.discard.length, electeursLeft: state.electeurDeck.length,
     market: state.market.map(c => ({ nom: c.nom, bloc: c.bloc, tier: c.tier, cost: c.cost, voix: c.voix, family: c.family })),
     log: state.log.slice(0, 60),
     players: state.players.map(p => {
@@ -445,7 +445,7 @@ function publicState(state, playerId) {
       return {
         id: p.id, name: p.name, voix: p.voix, money: p.money,
         blocs: p.blocs.slice(), protect: p.protect.slice(),
-        votants: p.votants.map(v => ({ nom: v.nom, bloc: v.bloc, voix: v.voix, family: v.bloc ? FAMILIES[v.bloc] : null, fidele: v.bloc ? isFidele(v.bloc, p.blocs) : false })),
+        electeurs: p.electeurs.map(v => ({ nom: v.nom, bloc: v.bloc, voix: v.voix, family: v.bloc ? FAMILIES[v.bloc] : null, fidele: v.bloc ? isFidele(v.bloc, p.blocs) : false })),
         coalitions: completeFamilies(p.blocs),
         financCount: mine ? Object.fromEntries(FRONTS.map(f => [f, p.financ[f].length])) : undefined,   // casier INVISIBLE aux autres
         handCount: p.hand.length, attackedThisRound: p.attackedThisRound,
@@ -459,17 +459,17 @@ function publicState(state, playerId) {
 
 /* ----------------------------------- IA ------------------------------------ */
 function debtChoice(p, need) {
-  const idx = p.votants.map((_, i) => i).sort((a, b) => { const fa = p.votants[a].bloc && isFidele(p.votants[a].bloc, p.blocs) ? 1 : 0; const fb = p.votants[b].bloc && isFidele(p.votants[b].bloc, p.blocs) ? 1 : 0; if (fa !== fb) return fa - fb; return p.votants[a].voix - p.votants[b].voix; });
-  const pick = []; let acc = 0; for (const i of idx) { pick.push(i); acc += p.votants[i].voix; if (acc >= need) break; }
-  const last = pick[pick.length - 1]; if (last != null && p.votants[last].voix >= need) return [last];
+  const idx = p.electeurs.map((_, i) => i).sort((a, b) => { const fa = p.electeurs[a].bloc && isFidele(p.electeurs[a].bloc, p.blocs) ? 1 : 0; const fb = p.electeurs[b].bloc && isFidele(p.electeurs[b].bloc, p.blocs) ? 1 : 0; if (fa !== fb) return fa - fb; return p.electeurs[a].voix - p.electeurs[b].voix; });
+  const pick = []; let acc = 0; for (const i of idx) { pick.push(i); acc += p.electeurs[i].voix; if (acc >= need) break; }
+  const last = pick[pick.length - 1]; if (last != null && p.electeurs[last].voix >= need) return [last];
   return pick;
 }
 function botChooseAction(state, playerId) {
   if (state.pending && state.pending.playerId === playerId) {
     const p = state.players.find(x => x.id === playerId);
-    if (state.pending.kind === 'debt') return { type: 'PAY_DEBT', votantIndexes: debtChoice(p, state.pending.voixNeeded) };
+    if (state.pending.kind === 'debt') return { type: 'PAY_DEBT', electeurIndexes: debtChoice(p, state.pending.voixNeeded) };
     const cand = cedeableBlocs(state, p, state.pending); // cède le moins précieux
-    const bloc = cand.slice().sort((a, b) => VOTANT_BY_BLOC[a].voix - VOTANT_BY_BLOC[b].voix)[0];
+    const bloc = cand.slice().sort((a, b) => ELECTEUR_BY_BLOC[a].voix - ELECTEUR_BY_BLOC[b].voix)[0];
     return { type: 'CEDE_BLOC', bloc };
   }
   const p = current(state);
@@ -504,7 +504,7 @@ function botChooseAction(state, playerId) {
     const sc = eff / Math.max(1, chk.cost) + eff * 0.03;
     if (sc > bestScore) { bestScore = sc; best = i; }
   });
-  if (best >= 0) return { type: 'BUY_VOTANT', marketIndex: best };
+  if (best >= 0) return { type: 'BUY_ELECTEUR', marketIndex: best };
   // 6. se financer si pauvre
   if (p.money < 10) { if (!iLead) { const ci = p.hand.findIndex(c => c.kind === 'cor'); if (ci >= 0) return { type: 'PLAY_FINANCE', handIndex: ci }; } const cl = p.hand.findIndex(c => c.kind === 'clean'); if (cl >= 0) return { type: 'PLAY_FINANCE_CLEAN', handIndex: cl }; const ci2 = p.hand.findIndex(c => c.kind === 'cor'); if (ci2 >= 0) return { type: 'PLAY_FINANCE', handIndex: ci2 }; }
   // 7. recycler l'inutile
@@ -545,7 +545,7 @@ function calibrate(nGames = 800) {
 
 /* -------------------------------- EXPORTS ---------------------------------- */
 const API = {
-  CONFIG, FRONTS, INCOMPAT, VOTANTS, COMBINES_DEF, FAMILIES, FAMILY_DEF, FAMILY_LIST,
+  CONFIG, FRONTS, INCOMPAT, ELECTEURS, COMBINES_DEF, FAMILIES, FAMILY_DEF, FAMILY_LIST,
   seuil, coalitionBonus, completeFamilies, isFidele, cedeableBlocs,
   createGame, legalActions, applyAction, publicState,
   botChooseAction, playOutTurn, autoStep, simulate, calibrate,

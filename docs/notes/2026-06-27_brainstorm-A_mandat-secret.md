@@ -14,7 +14,7 @@
 | **Love Letter** | Setup ultra-variable, défaite jamais frustrante (partie courte) | Capitaliser sur les 42 blocs + marché tournant avec des objectifs secrets liés aux blocs |
 | **Libertalia** | Mise secrète + révélation simultanée → tension de prédiction | Parfait pour le « soir d'élection » : tous misent en secret sur un bloc |
 | **The Resistance/Avalon** | Info cachée + accusation sociale → la table se déchire | Ajouter du doute : certaines accusations secrètement récompensées ? |
-| **King of Tokyo** | Escalade finale + push-your-luck | Escalade de dernière manche (votants survalorisés, dénonciations doublées) |
+| **King of Tokyo** | Escalade finale + push-your-luck | Escalade de dernière manche (électeurs survalorisés, dénonciations doublées) |
 | **Cosmic Encounter** | Asymétrie extrême + alliances négociées | Pouvoirs de partis plus tranchés + alliances temporaires récompensées |
 | **Skull** | Bluff de pari minimaliste | Modèle pour un mini-jeu de mise cachée au scrutin |
 
@@ -23,9 +23,9 @@
 ## Fiches mécaniques (potentiel décroissant)
 1. **Le Mandat Secret** *(original / Cosmic + Coup)* — 2 cartes Mandat cachées : (a) bloc-fétiche (« +3 voix si tu détiens les Retraités à la fin »), (b) vendetta (« +2 voix si le joueur à ta gauche n'atteint jamais 15 »). Révélées à la fin. → variance + paranoïa sociale ; atténue le « premier au seuil » brut (anti-runaway). Coût/risque moyen (bonus +2 à +4 voix max). Ton ✅✅.
 2. **Le Soir d'Élection (manche de scrutin)** *(Libertalia + Sheriff)* — toutes les 3 manches, un bloc « indécis » fort (Retraités, 7 voix) aux enchères secrètes ; révélation simultanée → le plus offrant rafle, l'argent des perdants est partiellement perdu. Une Dénonciation jouée pendant disqualifie le plus offrant. → tension de pic, regret → rejouer. Risque kingmaking. Ton ✅✅✅.
-3. **Rôle de parti drafté chaque manche** *(Citadelles)* — drafter un « Conseiller » dans une rivière de 6 (Spin doctor +1 dénonciation ; Trésorier +2 M€ ; Lobbyiste 1er votant −2 M€…). → micro-décision + ciblage. Coût faible-moyen. Ton ✅✅.
+3. **Rôle de parti drafté chaque manche** *(Citadelles)* — drafter un « Conseiller » dans une rivière de 6 (Spin doctor +1 dénonciation ; Trésorier +2 M€ ; Lobbyiste 1er électeur −2 M€…). → micro-décision + ciblage. Coût faible-moyen. Ton ✅✅.
 4. **La Une du Journal** *(7 Wonders)* — une carte « Une » publique/manche (« +2 voix à qui a le plus de cartes sales Presse » / « le plus propre +3 »). → objectifs mouvants, pivots. Coût faible. Ton ✅✅✅.
-5. **Escalade de fin de partie** *(King of Tokyo)* — à un palier (18 sur piste), carte « Dernière ligne droite » : revenus +5, votants +1 voix, dénonciations −2. → comeback + tension. Coût faible. Ton ✅.
+5. **Escalade de fin de partie** *(King of Tokyo)* — à un palier (18 sur piste), carte « Dernière ligne droite » : revenus +5, électeurs +1 voix, dénonciations −2. → comeback + tension. Coût faible. Ton ✅.
 6. **Alliances temporaires récompensées** *(Cosmic / Resistance)* — « Renvoi d'ascenseur » devient un vrai pacte 2 manches (+1 voix/manche partagé) ; trahir = voler un bloc + immunité 1 tour. → drama. Risque kingmaking. Ton ✅✅✅.
 7. **Push-your-luck sur la corruption** *(Quacks / Sheriff)* — empiler les cartes sales sur un même front pour +50 % d'argent immédiat, mais au-delà de 2 sur un front la dénonciation devient non plafonnée. → « encore une carte sale ? ». Coût faible. Ton ✅✅.
 8. **Méta-progression légère** *(roguelite, en ligne)* — débloquer blocs/scandales au fil des parties (cosmétique). → rétention numérique. Ton ✅.

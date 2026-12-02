@@ -37,7 +37,7 @@ header a{color:var(--gold-d);font-weight:800}
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:800;border:1.5px solid var(--line2);color:var(--muted);background:var(--surface2);margin-top:5px;align-self:flex-start}
 .t-justice{color:var(--justice);border-color:#c5d8f4;background:#eef4fc}.t-presse{color:var(--presse);border-color:#f3ddc2;background:#fdf3e6}.t-finances{color:var(--finances);border-color:#bfe5d1;background:#e9f7f0}
 .cout{color:var(--gold-d);font-weight:800}.voix{color:var(--money);font-weight:800}.malus{color:var(--red);font-weight:800}
-.card.votant{border-top-color:var(--money)}.card.sale{border-top-color:var(--red)}.card.propre{border-top-color:var(--money)}
+.card.electeur{border-top-color:var(--money)}.card.sale{border-top-color:var(--red)}.card.propre{border-top-color:var(--money)}
 .card.att{border-top-color:var(--purple)}.card.def{border-top-color:var(--blue)}.card.coup{border-top-color:var(--gold)}.card.fam{border-top-color:var(--gold)}
 .panel{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-sm);margin-top:8px}
 .btn{background:linear-gradient(180deg,#f0b53d,var(--gold));color:#3a2a06;border:1.5px solid var(--gold-d);padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:800;font-size:14px}
@@ -63,19 +63,19 @@ table.bal th{background:var(--surface2);color:var(--gold-d);font-family:Fredoka}
 const CN = window.CaisseNoire;
 const $ = s => document.querySelector(s);
 const frontClass = {Justice:"t-justice",Presse:"t-presse",Finances:"t-finances"};
-const blocName = b => { const v=CN.VOTANTS.find(x=>x.bloc===b); return v?v.nom:b; };
-const SECTIONS = ["Tout","Votants","Incompatibilités","Corruption","Propre","Attaques","Défenses","Partis","Équilibrage"];
+const blocName = b => { const v=CN.ELECTEURS.find(x=>x.bloc===b); return v?v.nom:b; };
+const SECTIONS = ["Tout","Électeurs","Incompatibilités","Corruption","Propre","Attaques","Défenses","Partis","Équilibrage"];
 let cur = "Tout";
 function chips(){ const f=$("#filter"); f.innerHTML=""; SECTIONS.forEach(s=>{ const c=document.createElement("div"); c.className="chip"+(s===cur?" active":""); c.textContent=s; c.onclick=()=>{cur=s;chips();render();}; f.appendChild(c); }); }
 const show = s => cur==="Tout"||cur===s;
 const combines = k => CN.COMBINES_DEF.filter(c=>c.kind===k);
-function votCard(v){ return `<div class="card votant"><div class="nom">${v.nom}</div><div class="tag">${v.family||v.bloc}</div><div class="foot"><span class="cout">${v.cost} M€</span><span class="voix">${v.voix} voix</span></div></div>`; }
+function votCard(v){ return `<div class="card electeur"><div class="nom">${v.nom}</div><div class="tag">${v.family||v.bloc}</div><div class="foot"><span class="cout">${v.cost} M€</span><span class="voix">${v.voix} voix</span></div></div>`; }
 
 function render(){
   let h="";
-  if(show("Votants")){
-    h+=`<h2 class="sec-title">Votants — ${CN.VOTANTS.length} blocs uniques (8 familles)</h2><p class="sec-sub">Réunir <b>3 blocs d'une même famille</b> = coalition complète → <b>+3 voix</b> (puis +1/bloc), et ces blocs deviennent <b>fidèles → involables</b> (protégés du vol). Chaque joueur a une <b>famille interdite secrète</b> (jamais achetable) et une <b>famille cible secrète</b> (coalition dessus = <b>+3 voix bonus</b>, soit +6 avec la coalition).</p>`;
-    Object.keys(CN.FAMILY_DEF).forEach(fam=>{ const list=CN.VOTANTS.filter(v=>v.family===fam);
+  if(show("Électeurs")){
+    h+=`<h2 class="sec-title">Électeurs — ${CN.ELECTEURS.length} blocs uniques (8 familles)</h2><p class="sec-sub">Réunir <b>3 blocs d'une même famille</b> = coalition complète → <b>+3 voix</b> (puis +1/bloc), et ces blocs deviennent <b>fidèles → involables</b> (protégés du vol). Chaque joueur a une <b>famille interdite secrète</b> (jamais achetable) et une <b>famille cible secrète</b> (coalition dessus = <b>+3 voix bonus</b>, soit +6 avec la coalition).</p>`;
+    Object.keys(CN.FAMILY_DEF).forEach(fam=>{ const list=CN.ELECTEURS.filter(v=>v.family===fam);
       h+=`<div class="famhead">👥 ${fam} <span style="color:var(--muted);font-weight:600;font-size:12px">(${list.length})</span></div><div class="grid">${list.map(votCard).join("")}</div>`; });
   }
   if(show("Incompatibilités")){

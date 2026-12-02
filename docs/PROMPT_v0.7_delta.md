@@ -13,7 +13,7 @@ puis recalibre avec simulate(). Ne casse pas le déterminisme ni le secret des c
    - Chaque front (Justice/Presse/Finances) est une PILE face cachée, ordre conservé.
    - Action { type:'PLAY_DENOUNCE', targetId, front } : on révèle la carte du DESSUS.
      • Sale  -> la cible perd son montant (3/6/9) ; carte défaussée. Si cash insuffisant,
-       elle rend des votants de SON choix (~2 M€/voix) qui retournent au marché.
+       elle rend des électeurs de SON choix (~2 M€/voix) qui retournent au marché.
      • Leurre propre ou pile vide -> RATÉ : l'accusateur perd sa mise (2 M€) + amende 3 M€
        à la cible, et perd son action.
    - Effet voulu : les leurres empilés protègent les cartes du dessous -> parties plus
@@ -26,15 +26,15 @@ puis recalibre avec simulate(). Ne casse pas le déterminisme ni le secret des c
    - Supprime tout ancien pouvoir de parti et toute carte objectif à +3 voix.
 
 3. DÉBAUCHAGE = CARTE (vol de voix) ; la VICTIME choisit.
-   - Joue la carte sur un rival ; c'est la cible qui désigne quel votant ISOLÉ (hors
+   - Joue la carte sur un rival ; c'est la cible qui désigne quel électeur ISOLÉ (hors
      coalition complète) elle cède ; le bloc passe chez l'attaquant (voix + famille).
 
-4. INCOMPATIBILITÉS RENFORCÉES entre votants.
+4. INCOMPATIBILITÉS RENFORCÉES entre électeurs.
    - Liste de PAIRES exclusives (ne peut détenir les deux) : à l'achat, refuse un bloc
      incompatible avec un bloc déjà détenu. Étoffe la liste (Chasseurs×Animalistes,
      Patronat×CGT, Flics×Émeutiers, Bobos×Souverainistes...) pour ralentir la progression.
 
-5. DECK VOTANTS 57 BLOCS UNIQUES (roster réel, ~7/famille).
+5. DECK ÉLECTEURS 57 BLOCS UNIQUES (roster réel, ~7/famille).
    - On garde les 57 blocs existants (aucune carte à ajouter).
    - La plupart des familles ont au moins un gros bloc 12/6 ; quelques familles non (OK).
 

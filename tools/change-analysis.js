@@ -54,7 +54,7 @@ function analyze(denoms) {
         const w = wallets[e.seat]; if (!w) continue;
         if (e.delta > 0) { giveNotes(w, denoms, e.delta); }                     // encaissement : la banque paie en billets
         else if (e.delta < 0) { payments++; if (!payFromWallet(w, denoms, -e.delta)) { ev++; changeEvents++; } }
-        // fine_votants (delta 0) : rien en cash
+        // fine_electeurs (delta 0) : rien en cash
       }
       games++; sumPlayers += N; if (ev > worstGame) worstGame = ev;
       perGameHist[ev] = (perGameHist[ev] || 0) + 1;

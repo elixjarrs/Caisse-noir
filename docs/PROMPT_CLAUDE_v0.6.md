@@ -10,19 +10,19 @@
 
 1. **Familles d'électeurs → voix bonus.** Chaque bloc appartient à une famille (8 familles). **3 blocs d'une même famille = +3 voix**, puis **+1 par bloc** supplémentaire. *(déjà acté)*
 2. **Coalition complète = électorat fidèle → involable** (ne peut pas être volé). *(déjà acté)*
-3. **Vol d'électorat** (transfert de voix, sur blocs **isolés** seulement) : **Débauchage** — la victime choisit le votant cédé. *(une seule carte de vol)*
+3. **Vol d'électorat** (transfert de voix, sur blocs **isolés** seulement) : **Débauchage** — la victime choisit l'électeur cédé. *(une seule carte de vol)*
 4. **Corruption CACHÉE** : on joue le financement **face cachée**. Les autres voient l'argent monter, **pas** s'il est propre/sale ni sur quel front.
 5. **Cartes de financement PROPRE** (Don/Meeting/Débat télévisé) : argent **sûr**, jamais dénonçable (rapporte moins). Elles servent aussi de **LEURRES** : posées face cachée sur un front pour que la taille des piles ne trahisse pas où on est sale.
-6. **Dénonciation = perte d'ARGENT et c'est un PARI sur UNE carte** : tu désignes un rival + **un** front, on révèle **la carte du dessus** de la pile. Sale → il perd **ce montant** (3/6/9 ; cash, sinon **rend des votants de SON choix → perd des voix** ; blocs au marché). **Raté** (leurre/vide) → tu perds ta mise (2 M€) + amende 3 M€ à la cible. *(v0.7 : une carte, plus le front entier → parties plus longues, leurres plus forts.)*
-7. **Frein anti-meneur auto-ciblant** : le meneur a tout converti en voix → il est cash-pauvre → quand on le dénonce il rend des votants → il perd des voix. Planquer du cash sale = double peine.
-8. **Voix lues sur les cartes votant** (face visible). La piste de score devient une simple aide de lecture (facultative).
+6. **Dénonciation = perte d'ARGENT et c'est un PARI sur UNE carte** : tu désignes un rival + **un** front, on révèle **la carte du dessus** de la pile. Sale → il perd **ce montant** (3/6/9 ; cash, sinon **rend des électeurs de SON choix → perd des voix** ; blocs au marché). **Raté** (leurre/vide) → tu perds ta mise (2 M€) + amende 3 M€ à la cible. *(v0.7 : une carte, plus le front entier → parties plus longues, leurres plus forts.)*
+7. **Frein anti-meneur auto-ciblant** : le meneur a tout converti en voix → il est cash-pauvre → quand on le dénonce il rend des électeurs → il perd des voix. Planquer du cash sale = double peine.
+8. **Voix lues sur les cartes électeur** (face visible). La piste de score devient une simple aide de lecture (facultative).
 9. **Parti = FAMILLE INTERDITE SECRÈTE** (face cachée, connue du seul joueur) : une famille d'électeurs qu'il ne peut jamais acheter. Remplace les pouvoirs visibles ET les objectifs à points (asymétrie 100 % cachée, aucun signal économique).
 10. **Seuil = 45 voix (fixe, 2 à 6 joueurs)** (45 pour tous), calibré par simulation v0.7 (~100 % par le seuil, ~22-40 tours ≈ 7-12 min). À raffiner avec `simulate()`.
 11. **3 fronts seulement** : Justice · Presse · Finances. **Montants multiples de 3** : sale 3/6/9 (mêmes sur chaque front), propre 3/6 (plafond 6).
 12. **Fin de partie** : franchir le seuil déclenche la **manche finale** (tout le monde joue) ; le **plus de voix gagne**, même si renvoyé sous le seuil.
-13. **Deck votants 57 blocs uniques** (roster existant ; la plupart des familles ont un gros 12/6, quelques-unes non).
-14. **Incompatibilités renforcées** : nombreuses **paires de votants exclusives** (ne peut pas détenir les deux) → progression plus lente.
-15. **Débauchage = carte** ; **la victime choisit** le votant isolé cédé.
+13. **Deck électeurs 57 blocs uniques** (roster existant ; la plupart des familles ont un gros 12/6, quelques-unes non).
+14. **Incompatibilités renforcées** : nombreuses **paires d'électeurs exclusives** (ne peut pas détenir les deux) → progression plus lente.
+15. **Débauchage = carte** ; **la victime choisit** l'électeur isolé cédé.
 
 Spec complète et faisant foi : **`docs/REGLES.md` §16**.
 
@@ -57,7 +57,7 @@ patch. Implémente d'abord dans src/engine.js, puis propage à l'UI, puis recali
    b. DÉNONCIATION = pari sur l'argent, sur UNE carte : action { type:'PLAY_DENOUNCE', targetId, front }.
         - Chaque front est une PILE (ordre d'empilement conservé). On révèle la carte du DESSUS.
         - Touché (carte du dessus = sale) : la cible perd son MONTANT (3/6/9), la carte est
-          défaussée ; si son cash est insuffisant, elle paie le manque en RENDANT des votants
+          défaussée ; si son cash est insuffisant, elle paie le manque en RENDANT des électeurs
           de SON choix (≈ 2 M€/voix) qui RETOURNENT au marché (maj familles/voix/coalitions).
         - Raté (carte du dessus = leurre propre, ou front vide) : l'accusateur perd sa mise
           (2 M€) ET paie une AMENDE de 3 M€ à la cible, et perd son action.
@@ -68,15 +68,15 @@ patch. Implémente d'abord dans src/engine.js, puis propage à l'UI, puis recali
           carte de financement a { type:'propre'|'sale', front } ; seules les 'sale' font perdre
           de l'argent quand dénoncées. publicState ne révèle ni le type ni le montant, juste le
           NOMBRE de cartes par front.
-   c. VOIX : player.voix = somme des votants + bonus de coalition.
-      Les votants restent "publics" ; garde une piste de score comme simple miroir.
+   c. VOIX : player.voix = somme des électeurs + bonus de coalition.
+      Les électeurs restent "publics" ; garde une piste de score comme simple miroir.
    d. FAMILLES, COALITIONS & INCOMPATIBILITÉS : map bloc→famille (8 familles, §15.1/§16.6).
       3 blocs d'une famille = +3 voix, +1 par bloc en plus. Coalition complète => blocs
       "fidèles" (involables). DECK 57 blocs uniques (roster réel, ~7/famille ; la plupart des familles ont
-      un gros 12/6, quelques-unes non). INCOMPATIBILITÉS : liste de PAIRES de votants exclusives
+      un gros 12/6, quelques-unes non). INCOMPATIBILITÉS : liste de PAIRES d'électeurs exclusives
       (ne peut détenir les deux) — à l'achat, refuse un bloc incompatible avec un bloc détenu.
       Étoffe la liste (Chasseurs×Animalistes, Patronat×CGT, Flics×Émeutiers…) pour ralentir.
-   e. VOL = CARTE : Débauchage (transfert de voix). La VICTIME choisit quel votant
+   e. VOL = CARTE : Débauchage (transfert de voix). La VICTIME choisit quel électeur
       ISOLÉ (hors coalition complète) elle cède ; le bloc passe chez l'attaquant (voix + famille
       transférées).
    f. PARTI = FAMILLE INTERDITE SECRÈTE : à la création, chaque joueur reçoit 1 carte Parti
@@ -105,7 +105,7 @@ patch. Implémente d'abord dans src/engine.js, puis propage à l'UI, puis recali
 3) UI :
    - catalogue.html : RECONSTRUIS le catalogue jouable sur le modèle v0.7 (l'actuel est encore
      en v0.5). Référence de contenu/visuel = catalogue-v0.6.html (galerie lecture seule déjà
-     mise à jour v0.7 : votants par famille, corruption 3 fronts × 3/6/9, financement propre,
+     mise à jour v0.7 : électeurs par famille, corruption 3 fronts × 3/6/9, financement propre,
      vol-cartes, défenses, coups, PARTIS = famille interdite secrète). Mets à jour le bac à
      sable avec le seuil 45 fixe.
    - index.html : casier de financement FACE CACHÉE en PILES par front (les rivaux voient des

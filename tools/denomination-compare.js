@@ -20,8 +20,8 @@ const BUFFER = 1.35;   // marge anti-erreur / anti-rupture de banque
 function applyRules(r) {
   CN.CONFIG.denounceCost = r.denounce; CN.CONFIG.protectCost = r.protect; CN.CONFIG.blanchCost = r.blanch;
   CN.CONFIG.income = r.income; CN.CONFIG.start = r.start;
-  const byTier = { Petit: r.votant[0], Moyen: r.votant[1], Gros: r.votant[2] };
-  for (const v of CN.VOTANTS) v.cost = byTier[v.tier];
+  const byTier = { Petit: r.electeur[0], Moyen: r.electeur[1], Gros: r.electeur[2] };
+  for (const v of CN.ELECTEURS) v.cost = byTier[v.tier];
 }
 
 function give(w, out, denoms, amount) { for (let i = denoms.length - 1; i >= 0 && amount > 0; i--) { const k = Math.floor(amount / denoms[i]); if (k) { w[i] += k; out[i] += k; amount -= k * denoms[i]; } } }
@@ -57,11 +57,11 @@ function analyze(denoms, seedBase) {
 }
 
 const SCEN = [
-  { name: 'RÈGLES ACTUELLES (votants 4/8/12, dénoncer 2, protéger 5, départ 7)',
-    rules: { votant: [4, 8, 12], denounce: 2, protect: 5, blanch: 3, income: 3, start: 7 },
+  { name: 'RÈGLES ACTUELLES (électeurs 4/8/12, dénoncer 2, protéger 5, départ 7)',
+    rules: { electeur: [4, 8, 12], denounce: 2, protect: 5, blanch: 3, income: 3, start: 7 },
     sets: [[1, 2, 4, 8], [1, 2, 5, 10], [1, 2, 5], [1, 3, 5]] },
-  { name: 'VARIANTE BASE-3 (votants 3/6/9, dénoncer 3, protéger 6, départ 6)',
-    rules: { votant: [3, 6, 9], denounce: 3, protect: 6, blanch: 3, income: 3, start: 6 },
+  { name: 'VARIANTE BASE-3 (électeurs 3/6/9, dénoncer 3, protéger 6, départ 6)',
+    rules: { electeur: [3, 6, 9], denounce: 3, protect: 6, blanch: 3, income: 3, start: 6 },
     sets: [[3, 9], [1, 3, 9], [3, 6], [1, 3]] },
 ];
 

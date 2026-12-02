@@ -43,7 +43,7 @@ Trois IA (sessions A, B, C ci-dessous) ont planché séparément. Leurs recoupem
 | 14 | **Contestation judiciaire / bluff de procédure** | C | Coup | Bluff actif + paranoïa (contester une défense face cachée) | Rend « Élément de langage » bluffable | Moyen | Élevé | ⚠️ amendes (argent) | 💡 |
 | 15 | **Fuite médiatique** (révéler la carte du dessus si >3 sur un front) | C | original | Gestion de l'exposition, punit la sur-accumulation | Ajuste la visibilité des fronts | Faible | Faible | ✅ (info, pas de voix/argent ajoutés) | 💡 |
 | 16 | **OPA hostile / Scission partisane** (racheter un bloc à 2× sa valeur) | C | Monopoly Deal | Agression directe sur le moteur de score adverse | Renforce notre **vol d'électorat** | Élevé | Élevé (frustration) | ⚠️ swing de voix | 🧪 |
-| 17 | **Tarification adaptative des blocs** (le meneur paie plus) | C | Power Grid | Rétroaction négative anti-*runaway leader* | Ajuste le coût des votants | Moyen | Moyen | ⚠️ touche l'argent/équilibre | 💡 |
+| 17 | **Tarification adaptative des blocs** (le meneur paie plus) | C | Power Grid | Rétroaction négative anti-*runaway leader* | Ajuste le coût des électeurs | Moyen | Moyen | ⚠️ touche l'argent/équilibre | 💡 |
 | 18 | **Enchère d'ordre du tour / Vote législatif** | B,C | Modern Art, AGoT, John Company | Pouvoir social direct, drama de table | Remplace le jeton 1er joueur tournant | Moyen-élevé | Élevé (AP, longueur) | ⚠️ argent/voix | 🧪 |
 | 19 | **Méta-progression cosmétique** (déblocages en ligne) | A,B | roguelite | Carotte de rétention numérique | Couche en ligne uniquement | Moyen (dev) | Nul (cosmétique) | ✅ | 🧪 |
 
