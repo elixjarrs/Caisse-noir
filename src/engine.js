@@ -123,15 +123,15 @@ function isFidele(bloc, blocs) { const f = FAMILIES[bloc]; if (!f) return false;
 /* ------------------- COMBINES : pioche commune ----------------------------- */
 const COMBINES_DEF = [
   // SALE — 3 fronts × 3/6/9
-  { kind:'cor', front:'Justice',  nom:'Petit pot-de-vin', gain:3, n:4 },
-  { kind:'cor', front:'Justice',  nom:"Trafic d'influence", gain:6, n:3 },
-  { kind:'cor', front:'Justice',  nom:'Caisse noire judiciaire', gain:9, n:2 },
-  { kind:'cor', front:'Presse',   nom:'Petits cadeaux', gain:3, n:4 },
-  { kind:'cor', front:'Presse',   nom:'Ménage médiatique', gain:6, n:3 },
-  { kind:'cor', front:'Presse',   nom:'Voyage offert', gain:9, n:2 },
-  { kind:'cor', front:'Finances', nom:'Note de frais maquillée', gain:3, n:4 },
-  { kind:'cor', front:'Finances', nom:'Rétrocommission', gain:6, n:3 },
-  { kind:'cor', front:'Finances', nom:'Évasion fiscale', gain:9, n:2 },
+  { kind:'cor', front:'Justice',  nom:'Le petit arrangement', gain:3, n:4 },
+  { kind:'cor', front:'Justice',  nom:"Le trafic d'influence", gain:6, n:3 },
+  { kind:'cor', front:'Justice',  nom:"L'affaire des écoutes", gain:9, n:2 },
+  { kind:'cor', front:'Presse',   nom:'Les petits cadeaux', gain:3, n:4 },
+  { kind:'cor', front:'Presse',   nom:'Les costards offerts', gain:6, n:3 },
+  { kind:'cor', front:'Presse',   nom:"Les sondages de l'Élysée", gain:9, n:2 },
+  { kind:'cor', front:'Finances', nom:'La note de frais maquillée', gain:3, n:4 },
+  { kind:'cor', front:'Finances', nom:"L'emploi fictif", gain:6, n:3 },
+  { kind:'cor', front:'Finances', nom:'Le compte planqué en Suisse', gain:9, n:2 },
   // PROPRE (leurre, plafond 6)
   { kind:'clean', nom:"Don d'un militant", gain:3, n:4 },
   { kind:'clean', nom:'Cotisations du parti', gain:3, n:4 },
