@@ -330,7 +330,7 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
   #myForb{order:6;flex:0 0 100%}
   .actpips{margin-left:auto;order:4}
   #recycleBtn,#endBtn{order:7;flex:1 1 46%}
-  .deskword{display:none}   /* sur mobile : juste « Défausser » */
+  .deskword{display:none}   /* sur mobile : juste « Recycler » */
 
   /* main d'abord (jouable), puis casier + électeurs côte à côte */
   #myrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hand hand" "casier electeurs";gap:8px}
@@ -390,7 +390,7 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
 <div id="setup" class="wrap">
   <div class="mat">
     <h1 style="font-size:34px;text-align:center">🗳️ Caisse Noire</h1>
-    <p class="sub" style="text-align:center;max-width:560px;margin:8px auto 0">Finance-toi <b>en secret</b>, achète des voix, bâtis des <b>coalitions</b> (3+ d'une même famille = voix bonus + blocs involables)… et <b>parie à l'aveugle</b> en dénonçant : les cartes face cachée des rivaux sont invisibles. Premier à <b>45 voix</b> déclenche la manche finale.</p>
+    <p class="sub" style="text-align:center;max-width:560px;margin:8px auto 0">Chacun incarne un candidat prêt à tout pour réunir <b>45 voix</b> : on achète des groupes d'électeurs, on se finance avec de l'argent propre… ou <b>sale</b>, et on <b>dénonce</b> ses rivaux. L'argent sale rapporte plus, mais il dort dans votre casier : si un rival devine la catégorie où vous avez triché, vous perdez tout ce que vous y avez amassé.</p>
     <div class="field" style="max-width:320px;margin:20px auto 4px"><label>Ton nom (pseudo)</label><input type="text" id="pseudo" maxlength="16" placeholder="ex. Rastignac"></div>
     <div class="modes">
       <div class="modecard">
@@ -464,13 +464,13 @@ input[type=text]{width:100%;padding:10px 13px;border:1px solid var(--paper-edge)
       <div style="font-family:Georgia,serif;font-weight:700" id="myName"></div>
       <div class="forb" id="myForb"></div>
       <div class="actpips" id="actpips"></div>
-      <button class="btn" id="recycleBtn" onclick="openRecycle()">🗑 Défausser<span class="deskword"> des cartes</span></button>
+      <button class="btn" id="recycleBtn" onclick="openRecycle()">🔄 Recycler<span class="deskword"> des cartes</span></button>
       <button class="btn primary" id="endBtn" onclick="endMyTurn()">Fin de tour ▶</button>
     </div>
     <div id="myrow">
-      <div class="sidebox" onclick="openMyCasier()"><div class="ptitle">🗄️ Mes cartes face cachée — zoom ↗</div><div id="mycaser"></div></div>
+      <div class="sidebox" onclick="openMyCasier()"><div class="ptitle">🗄️ Mon casier — zoom ↗</div><div id="mycaser"></div></div>
       <div id="handwrap"><div id="hand"></div></div>
-      <div class="sidebox" onclick="openMyElecteurs()"><div class="ptitle">🗳️ Mes électeurs — zoom ↗</div><div id="myvots" class="votsum"></div></div>
+      <div class="sidebox" onclick="openMyElecteurs()"><div class="ptitle">🏛️ Mon parlement — zoom ↗</div><div id="myvots" class="votsum"></div></div>
     </div>
   </div>
 </div>
@@ -492,7 +492,7 @@ const seatColor = seat => SEAT_COLORS[seat % SEAT_COLORS.length];
 const frontClass = {Justice:"t-justice",Presse:"t-presse",Finances:"t-finances"};
 
 /* ---- habillage : une illustration PAR TYPE + une phrase drôle par carte ---- */
-const TYPE_ART = { cor:"💸", clean:"🧾", den:"📣", pro:"🛡️", bla:"🧼", steal:"🎣", coup:"🎭" };
+const TYPE_ART = { cor:"💸", clean:"🧾", den:"📣", pro:"🛡️", steal:"🎣", coup:"🎭" };
 const FAM_ART = { "Le Capital":"🏦", "Le Bloc Public":"🏛️", "L'Ordre & le Terroir":"🚜", "La Start-up Nation":"🚀",
   "L'Écolo-Bobo":"🌿", "L'Identité":"🏰", "Les Précaires":"✊", "La Mobilité":"🚗" };
 const FLAVOR = {
@@ -513,7 +513,6 @@ const FLAVOR = {
   "Juge acheté":"La justice est aveugle. Surtout bien payée.",
   "Médias corrompus":"Rien à voir ici, circulez.",
   "Compte offshore":"Quel argent ?",
-  "Blanchiment":"Passé à la machine, ressorti tout propre.",
   "Débauchage":"Viens chez nous, on a des mandats.",
   "OPA électorale":"Rachat hostile d'électeurs consentants.",
   "Élément de langage":"C'est plus compliqué que ça.",
@@ -670,8 +669,7 @@ function cardKindLabel(c){
   if(c.kind==="clean") return `ARGENT PROPRE`;
   if(c.kind==="den") return `DÉNONCIATION · 2 M€`;
   if(c.kind==="pro") return `PROTECTION · <span class="tag ${frontClass[c.front]}">${c.front}</span>`;
-  if(c.kind==="bla") return `BLANCHIMENT · 3 M€`;
-  if(c.kind==="steal") return c.e==="opa"?`OPA · vol de bloc`:`DÉBAUCHAGE · vol de bloc`;
+  if(c.kind==="steal") return `DÉBAUCHAGE · gratuit`;
   return esc(c.nom||"Carte");
 }
 function cardStatLine(c){
@@ -681,10 +679,9 @@ function cardStatLine(c){
 function cardRuleText(c){
   if(c.kind==="cor") return `Argent sale, catégorie ${c.front}. Dénoncé là sans protection : tu perds tout ton argent sale.`;
   if(c.kind==="clean") return `Argent parfaitement légal : jamais dénonçable, aucun risque.`;
-  if(c.kind==="den") return `Vise un rival + une catégorie de fraude (à l'aveugle). S'il a de l'argent sale dedans → il perd tout. Sinon (propre / vide / protégé) → tu perds juste ta mise de 2 M€.`;
-  if(c.kind==="pro") return `Bouclier permanent : toute dénonciation sur ${c.front} rate d'office.`;
-  if(c.kind==="bla") return `Ta plus grosse carte sale devient PROPRE (plus dénonçable). Tu gardes l'argent.`;
-  if(c.kind==="steal") return c.e==="opa"?`Un rival te cède un de ses MEILLEURS blocs isolés (c'est lui qui choisit). Ses voix passent chez toi.`:`Un rival te cède un bloc isolé de son choix. Ses voix passent chez toi.`;
+  if(c.kind==="den") return `Choisis un rival et une catégorie. Touché (sale dedans, non protégée) : il paie tout son sale de cette catégorie à la banque. Raté : il ne paie rien.`;
+  if(c.kind==="pro") return `5 M€ : plus personne ne peut te dénoncer en ${c.front}, jusqu'à la fin de la partie. Posée devant toi, visible de tous.`;
+  if(c.kind==="steal") return `Le rival te cède un groupe isolé de son choix (hors coalition). Il rejoint ton parlement avec ses voix, même s'il est incompatible avec un des tiens.`;
   return "";
 }
 function cardFaceHTML(c,big){
@@ -741,7 +738,7 @@ function render(){
     d.innerHTML=`<div class="ohead"><span class="dot" style="background:${seatColor(p.id)}"></span><span class="onm">${esc(seatName(p.id))}</span></div>
       <div class="ostats"><span class="v">${p.voix} voix</span><span class="m">${p.money} M€</span></div>
       ${protLine}
-      <div class="oinfo">🗄️ cartes cachées · 🃏 ${p.handCount} en main · 🗳️ ${p.electeurs.length} bloc${p.electeurs.length>1?"s":""}${p.coalitions.length?" · 🔒 "+p.coalitions.length+" coalition"+(p.coalitions.length>1?"s":""):""}</div>
+      <div class="oinfo">🗄️ casier ${p.casierCount} · 🃏 ${p.handCount} en main · 🏛️ ${p.electeurs.length} groupe${p.electeurs.length>1?"s":""}${p.coalitions.length?" · 🔒 "+p.coalitions.length+" coalition"+(p.coalitions.length>1?"s":""):""}</div>
       <div class="oflag">${inDebt?"⚠️ subit une attaque…":acting?"▶ joue…":""}</div>`;
     opp.appendChild(d);
   });
@@ -779,7 +776,7 @@ function render(){
   else pips.innerHTML=`<span class="small" style="color:#bdb494">${VIEW.over?"terminée":VIEW.pending?"scandale…":busy?"envoi…":"patiente"}</span>`;
 
   // casier : UNE seule pile secrète face cachée (réaliste) + exposition par catégorie
-  const totalFin=CN.FRONTS.reduce((a,fr)=>a+(me.financ[fr]||[]).length,0);
+  const totalFin=[...CN.FRONTS,"Propre"].reduce((a,fr)=>a+(me.financ[fr]||[]).length,0);
   const pile=totalFin
     ? `<div class="casier-pile">${"<i></i>".repeat(Math.min(totalFin,3)||1)}<span class="seal"><b>${totalFin}</b><small>🔒 SECRET</small></span></div>`
     : `<div class="casier-pile empty"><i></i><span class="seal"><small>AUCUNE CARTE</small></span></div>`;
@@ -788,7 +785,7 @@ function render(){
     const sale=cards.reduce((a,c)=>a+(c.clean?0:c.amount),0);
     const st=prot?`<span class="safe">🛡 protégé</span>`:sale>0?`<span class="warn">⚠ ${sale} M€</span>`:cards.length?`<span class="safe">✓ propre</span>`:`<span class="dim">—</span>`;
     return `<div class="ccat"><span class="tag ${frontClass[fr]}">${fr}</span>${st}</div>`;
-  }).join("");
+  }).join("")+((me.financ.Propre||[]).length?`<div class="ccat"><span class="tag">Propre</span><span class="safe">✓ ${(me.financ.Propre||[]).length} carte${(me.financ.Propre||[]).length>1?"s":""}, sans risque</span></div>`:"");
   $("#mycaser").innerHTML=`<div class="casier">${pile}<div class="casier-cats">${cats}</div></div>`;
   // électeurs : collection de cartes d'électeurs (regroupées par famille, coalitions en or)
   const stripArt=s=>s.replace(/^Les\s|^La\s|^Le\s|^L['’]/,"");
@@ -828,7 +825,6 @@ function clickHand(i){
   if(card.kind==="cor"){ submit({type:"PLAY_FINANCE",handIndex:i}); return; }
   if(card.kind==="clean"){ submit({type:"PLAY_FINANCE_CLEAN",handIndex:i}); return; }   // catégorie auto (invisible), c'est un seul paquet
   if(card.kind==="pro"&&plays.length){ submit({type:"PLAY_PROTECT",handIndex:i}); return; }
-  if(card.kind==="bla"&&plays.length){ submit({type:"PLAY_BLANCH",handIndex:i}); return; }
   openCardZoom(i);   // clean, dénonce (cible+catégorie), vol (cible), ou carte non jouable
 }
 function openCardZoom(i){
@@ -838,17 +834,16 @@ function openCardZoom(i){
   let act="";
   if(card.kind==="cor") act=actBtn(canAct&&plays.length>0,`Se financer (+${card.gain} M€)`,`playSimple(${i},'PLAY_FINANCE')`);
   else if(card.kind==="pro") act=actBtn(canAct&&plays.length>0,`Protéger ${card.front} (5 M€)`,`playSimple(${i},'PLAY_PROTECT')`);
-  else if(card.kind==="bla") act=actBtn(canAct&&plays.length>0,`Blanchir ma plus grosse carte sale (3 M€)`,`playSimple(${i},'PLAY_BLANCH')`);
   else if(card.kind==="clean") act=actBtn(canAct,`Encaisser (+${card.gain} M€, 100 % légal)`,`playSimple(${i},'PLAY_FINANCE_CLEAN')`);
   else if(card.kind==="den"){
     const opts=plays.filter(a=>a.type==="PLAY_DENOUNCE");
-    act=opts.length?`<div class="muted small">DEVINE dans quelle catégorie un rival a fraudé (ses cartes cachées sont invisibles) :</div><div class="choices">`+
+    act=opts.length?`<div class="muted small">DEVINE dans quelle catégorie un rival a fraudé (tu ne vois pas son casier) :</div><div class="choices">`+
       opts.map(a=>`<div class="choice" onclick="playDen(${i},${a.targetId},'${a.front}')">${esc(seatName(a.targetId))} · <span class="tag ${frontClass[a.front]}">${a.front}</span></div>`).join("")+`</div>`
       :`<div class="muted small">Aucune cible dénonçable pour l'instant (fronts protégés / cibles déjà attaquées / pas ton tour).</div>`;
   }
   else if(card.kind==="steal"){
     const opts=plays.filter(a=>a.type==="PLAY_STEAL");
-    act=opts.length?`<div class="muted small">La victime choisira quel bloc isolé te céder :</div><div class="choices">`+
+    act=opts.length?`<div class="muted small">Le rival choisira quel groupe isolé te céder :</div><div class="choices">`+
       opts.map(a=>{ const t=VIEW.players.find(p=>p.id===a.targetId); return `<div class="choice" onclick="playSteal(${i},${a.targetId})">${esc(seatName(a.targetId))} — ${t.voix} voix</div>`; }).join("")+`</div>`
       :`<div class="muted small">Aucune cible volable pour l'instant.</div>`;
   }
@@ -870,7 +865,7 @@ function openMarketZoom(i){
   let warn=inc?`<div class="small" style="color:var(--sale);font-weight:800">✗ Incompatible avec ${esc(blocName(inc))} que tu détiens.</div>`
     :marg>0?`<div class="small" style="color:var(--clean);font-weight:800">👥 +${marg} voix de coalition en le prenant !</div>`:"";
   showModal(`<div class="zoomwrap">${votFaceHTML(c,true)}<div class="zoomact"><h2 style="font-size:16px">${esc(c.nom)}</h2>
-    <div class="small muted">Famille : <b>${esc(c.family)}</b> — 3 blocs d'une famille = coalition (+3 voix, involable).</div>${warn}
+    <div class="small muted">Famille : <b>${esc(c.family)}</b> — 3 groupes d'une même famille = coalition : +1 voix par groupe, et ils ne peuvent plus être débauchés.</div>${warn}
     ${actBtn(canB,`Acheter (${c.cost} M€ → +${c.voix} voix)`,`buyMarket(${i})`)}
     <button class="btn ghost" style="border-color:var(--paper-edge);color:var(--ink-soft);margin-top:auto" onclick="hideModal()">Fermer</button></div></div>`);
 }
@@ -889,7 +884,7 @@ function openSeatZoom(id){
     : `<p class="muted small">Aucun électeur.</p>`;
   showModal(`<h2>${esc(seatName(id))}</h2>
     <p class="small" style="margin:4px 0"><b style="color:var(--clean)">${p.voix} voix</b> · <b style="color:var(--gold-d)">${p.money} M€</b> · 🃏 ${p.handCount} cartes en main</p>
-    <p class="small muted">🗄️ Cartes <b>face cachée</b> — tu ne vois ni le contenu ni le nombre de cartes.${shields.length?" Protégé : "+shields.map(f=>"🛡 "+f).join(", ")+".":""}</p>
+    <p class="small muted">🗄️ Casier : <b>${p.casierCount} carte${p.casierCount>1?"s":""}</b> face cachée — tu n'en vois ni le contenu ni les catégories.${shields.length?" Protégé : "+shields.map(f=>"🛡 "+f).join(", ")+".":""}</p>
     ${p.coalitions.length?`<p class="small" style="color:var(--gold-d);font-weight:800">🔒 Coalitions : ${p.coalitions.join(" · ")}</p>`:""}
     <div class="small muted" style="margin-top:8px;font-weight:800;text-transform:uppercase">Ses électeurs (publics)</div>${vl}
     <div class="choices"><div class="choice" onclick="hideModal()">Fermer</div></div>`);
@@ -908,8 +903,8 @@ function openMyCasier(){
         : `<div class="ccard dirty"><b>💸 SALE · ${c.amount} M€</b><i>Dénoncé sur ${fr} sans 🛡 → je perds tout mon argent sale de cette catégorie (${sale} M€).</i></div>`
       ).join(""):`<span class="muted small">pile vide</span>`;
     return `<div style="margin:12px 0">${head}<div class="ccardrow">${items}</div></div>`;
-  }).join("");
-  showModal(`<h2>🗄️ Mes cartes face cachée — visibles de moi seul</h2><p class="muted small">Ta pile de financement secrète — <b>une seule pile</b>, rangée par catégorie de fraude. Les rivaux ne voient <b>rien</b> : ni le nombre de cartes, ni le contenu, seulement ton argent qui monte. Une dénonciation vise une <b>catégorie entière</b> : si elle touche une catégorie non protégée, tu perds tout ton argent sale de cette catégorie.</p>${piles}
+  }).join("")+((me.financ.Propre||[]).length?`<div style="margin:12px 0"><span class="tag">Propre</span> <b class="small" style="color:var(--clean)">✓ aucune catégorie, jamais dénonçable</b><div class="ccardrow">${me.financ.Propre.map(c=>`<div class="ccard clean"><b>🧾 Propre · ${c.amount} M€</b><i>Leurre : face cachée, rien ne le distingue d'un pot-de-vin.</i></div>`).join("")}</div></div>`:"");
+  showModal(`<h2>🗄️ Mon casier — toi seul peux le consulter</h2><p class="muted small">Une seule pile, face cachée. Les rivaux voient <b>combien</b> de cartes elle contient, jamais leur contenu ni leur catégorie. Une dénonciation vise une <b>catégorie entière</b> : si elle touche une catégorie non protégée, tu perds tout ton argent sale de cette catégorie.</p>${piles}
     <div class="choices"><div class="choice" onclick="hideModal()">Fermer</div></div>`);
 }
 function openMyElecteurs(){
@@ -923,7 +918,7 @@ function openMyElecteurs(){
       return `<div class="vfam ${done?"done":""}" style="margin:8px 0"><span class="vfhead">${FAM_ART[f]||"👥"} ${esc(f)} — <b>${status}</b></span>
         <div class="vlist" style="margin-top:4px">${list.map(v=>`<span class="vchip${v.fidele?" fidele":""}">${v.fidele?"🔒 ":""}${esc(v.nom)} · ${v.voix}v</span>`).join("")}</div></div>`;
     }).join(""):`<p class="muted small">Aucun électeur acheté.</p>`;
-  showModal(`<h2>🗳️ Mes électeurs</h2><p class="muted small">3+ électeurs d'une même famille = <b>coalition</b> : voix bonus et blocs involables (on ne peut plus te les débaucher).</p>${body}
+  showModal(`<h2>🏛️ Mon parlement</h2><p class="muted small">3 groupes d'une même famille = <b>coalition</b> : chaque groupe rapporte +1 voix, et ils ne peuvent plus être débauchés. Si la coalition retombe sous 3 groupes, le bonus disparaît.</p>${body}
     <div class="choices"><div class="choice" onclick="hideModal()">Fermer</div></div>`);
 }
 function openJournal(){
@@ -941,8 +936,8 @@ function openJournal(){
 let recSel=[];
 function openRecycle(){
   if(!VIEW||VIEW.pending||VIEW.currentPlayerId!==NET.mySeat) return; recSel=[]; modalMode="recycle";
-  showModal(`<h2>🗑 Défausser des cartes (1 action)</h2><p class="muted small">Jette 1 ou 2 cartes qui ne te servent pas, tu repiocheras jusqu'à 5.</p><div class="choices" id="recList"></div>
-    <div class="btnrow" style="margin-top:10px"><button class="btn primary" onclick="confirmRecycle()">Défausser</button><button class="btn" onclick="hideModal()">Annuler</button></div>`);
+  showModal(`<h2>🔄 Recycler (1 action)</h2><p class="muted small">Défausse jusqu'à 2 cartes et repioche-en autant aussitôt. Avec tes 2 actions, tu peux en changer jusqu'à 4.</p><div class="choices" id="recList"></div>
+    <div class="btnrow" style="margin-top:10px"><button class="btn primary" onclick="confirmRecycle()">Recycler</button><button class="btn" onclick="hideModal()">Annuler</button></div>`);
   renderRecList();
 }
 function renderRecList(){ const me=VIEW.players.find(p=>p.id===NET.mySeat); const c=$("#recList"); c.innerHTML="";
@@ -967,8 +962,8 @@ function confirmPayDebt(){ const idx=payDebtSel.slice(); modalMode=null; hideMod
 function openCede(){
   modalMode="cede"; const me=VIEW.players.find(p=>p.id===NET.mySeat);
   const opts=(VIEW.legal||[]).filter(a=>a.type==="CEDE_BLOC");
-  const attacker=VIEW.pending?seatName(VIEW.pending.attackerId):"?"; const opa=VIEW.pending&&VIEW.pending.mode==="opa";
-  let h=`<h2>🎯 On te débauche un électeur !</h2><p class="muted small">${esc(attacker)} lance ${opa?"une <b>OPA</b> (tes meilleurs blocs)":"un <b>débauchage</b>"}. Choisis quel bloc <b>isolé</b> tu cèdes.</p><div class="choices">`;
+  const attacker=VIEW.pending?seatName(VIEW.pending.attackerId):"?";
+  let h=`<h2>🎯 On te débauche un électeur !</h2><p class="muted small">${esc(attacker)} te débauche un groupe. Choisis quel groupe <b>isolé</b> (hors coalition) tu lui cèdes.</p><div class="choices">`;
   opts.forEach(a=>{ const v=me.electeurs.find(x=>x.bloc===a.bloc); h+=`<div class="choice" onclick="confirmCede('${esc(a.bloc)}')"><b>${esc(v?v.nom:a.bloc)}</b> — ${v?v.voix:"?"} voix</div>`; });
   h+=`</div>`;
   const m=$("#modal"); m.className="modal debt"; m.innerHTML=h; $("#overlay").style.display="flex";
@@ -981,7 +976,7 @@ function onGameOver(){
   recordGame();   // l'hôte enregistre la partie complète (journal + ledger) et la diffuse aux invités
   const mine=VIEW.winner===NET.mySeat; const ranked=VIEW.players.slice().sort((a,b)=>b.finalScore-a.finalScore);
   let h=`<h2>${mine?"🏆 Tu remportes l'élection !":"🗳️ "+esc(seatName(VIEW.winner))+" l'emporte"}</h2>
-    <p class="muted small" style="margin-top:4px">${VIEW.endReason==="seuil"?"Le plus de voix en fin de manche finale.":"Fin au garde-fou — décompte des voix."} Classement final :</p>
+    <p class="muted small" style="margin-top:4px">${VIEW.endReason==="seuil"?"Le plus de voix à la fin de la manche finale l'emporte (égalité : le plus riche).":"Fin anticipée (paquet électeurs et marché vides, ou 40 manches) : le plus de voix l'emporte, égalité : le plus riche."} Classement final :</p>
     <table class="reveal"><tr><th>Joueur</th><th>Voix</th><th>Cash restant</th></tr>`;
   ranked.forEach(p=>{ h+=`<tr class="${p.id===VIEW.winner?"win":""}"><td>${esc(seatName(p.id))}</td><td><b>${p.finalScore}</b></td><td>${p.money} M€</td></tr>`; });
   h+=`</table><div class="choices" style="margin-top:12px">`;
@@ -1039,7 +1034,7 @@ function moneySummary(rec){
     else if(e.type==="income") s.income+=e.delta;
     else if(e.type==="finance_dirty"||e.type==="finance_clean") s.gain+=e.delta;
     else if(e.type==="buy") s.buy+=-e.delta;
-    else if(e.type==="protect"||e.type==="blanch"||e.type==="denounce_stake") s.other+=-e.delta;
+    else if(e.type==="protect"||e.type==="denounce_stake") s.other+=-e.delta;
     else if(e.type==="fine_cash") s.fines+=-e.delta;
   });
   return per;
@@ -1076,7 +1071,7 @@ function renderFullHistory(rec, fromList){
   }
   const backBtn=fromList?`<div class="choice" onclick="openHistoryList()">← Liste des parties</div>`:`<div class="choice" onclick="hideModal()">Fermer</div>`;
   showModal(`<h2>📜 ${esc(wname)} l'emporte — ${rec.turns} manches</h2>
-    <p class="muted small">${dstr} · ${rec.mode==="online"?"En ligne":"Solo"} · ${rec.nPlayers} joueurs · objectif ${rec.X} voix · fin : ${rec.endReason==="seuil"?"seuil":"garde-fou"} · seed ${rec.seed}</p>
+    <p class="muted small">${dstr} · ${rec.mode==="online"?"En ligne":"Solo"} · ${rec.nPlayers} joueurs · objectif ${rec.X} voix · fin : ${rec.endReason==="seuil"?"seuil":"anticipée"} · seed ${rec.seed}</p>
     <div class="htabs">
       <div class="htab${histTab==="journal"?" on":""}" onclick="histTab='journal';renderFullHistory(getRec('${rec.id}'),${!!fromList})">📰 Journal complet (${(rec.log||[]).length})</div>
       <div class="htab${histTab==="money"?" on":""}" onclick="histTab='money';renderFullHistory(getRec('${rec.id}'),${!!fromList})">💰 Flux d'argent</div>

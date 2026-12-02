@@ -31,7 +31,7 @@
 /* ----------------------------- CONFIG (à calibrer) ------------------------- */
 const CONFIG = {
   start: 7, income: 3, hand: 5, actions: 2,
-  protectCost: 5, blanchCost: 3, denounceCost: 2,
+  protectCost: 5, denounceCost: 2,
   guardrail: 40,
 };
 // Seuil FIXE = 45 voix pour tous les N (choix EJ). Vérifié par simulate() : ~14-15 manches et
@@ -142,7 +142,6 @@ const COMBINES_DEF = [
   { kind:'pro', nom:'Juge acheté', front:'Justice', n:4 },
   { kind:'pro', nom:'Médias corrompus', front:'Presse', n:4 },
   { kind:'pro', nom:'Compte offshore', front:'Finances', n:4 },
-  { kind:'bla', nom:'Blanchiment', n:8 },
   { kind:'steal', e:'debauchage', nom:'Débauchage', n:10 },
   // (Coups tactiques retirés — plus de coups dans le jeu.)
 ];
@@ -160,9 +159,9 @@ function newPlayer(id, name) {
     id, name: name || ('Joueur ' + (id + 1)),
     money: CONFIG.start, voix: 0,
     electeurs: [], blocs: [],
-    financ: { Justice: [], Presse: [], Finances: [] },   // piles ordonnées {clean,amount}
+    financ: { Justice: [], Presse: [], Finances: [], Propre: [] },   // casier : sale rangé par catégorie de fraude, propre SANS catégorie
     protect: [], hand: [],
-    attackedThisRound: false, denounceLaunched: 0, failedDenounce: [],
+    denounceLaunched: 0, financePlays: 0, knownClean: [],   // IA : catégories adverses déjà vidées/ratées (info publique)
   };
 }
 
@@ -193,7 +192,7 @@ function createGame(opts = {}) {
 /* ------------------------------ UTILITAIRES -------------------------------- */
 function log(state, msg, tag) { state.log.unshift({ t: state.turn, msg, tag: tag || null }); }
 // Relevé structuré d'un mouvement d'argent : delta signé + solde du joueur APRÈS le mouvement.
-// Types : start · income · buy · finance_dirty · finance_clean · protect · blanch · denounce_stake · fine_cash · fine_electeurs
+// Types : start · income · buy · finance_dirty · finance_clean · protect · denounce_stake · fine_cash · fine_electeurs
 function ledger(state, seat, type, delta, info) {
   const p = state.players.find(x => x.id === seat);
   state.ledger.push({ t: state.turn, seat, type, delta, bal: p ? p.money : null, info: info || null });
@@ -206,7 +205,8 @@ function finalScore(p) { return p.voix; }
 
 function frontCount(p, fr) { return p.financ[fr].length; }
 function saleSumFront(p, fr) { return p.financ[fr].reduce((a, c) => a + (c.clean ? 0 : c.amount), 0); }
-function biggestDirty(p) { let best = null; for (const fr of FRONTS) p.financ[fr].forEach((c, i) => { if (!c.clean && (!best || c.amount > best.amount)) best = { front: fr, idx: i, amount: c.amount }; }); return best; }
+// Se financer est un geste public : les rivaux savent qu'une catégorie a pu être rechargée et oublient ce qu'ils savaient.
+function forgetClean(state, p) { const tag = p.id + ':'; for (const q of state.players) q.knownClean = q.knownClean.filter(k => !k.startsWith(tag)); }
 function exposedSaleFronts(p) { return FRONTS.filter(fr => !p.protect.includes(fr) && saleSumFront(p, fr) > 0); }
 
 function refillMarket(state) { while (state.market.length < state.marketVisible && state.electeurDeck.length > 0) state.market.push(state.electeurDeck.pop()); }
@@ -217,7 +217,6 @@ function returnElecteur(state, p, i) { const v = p.electeurs.splice(i, 1)[0]; if
 /* ------------------------------- TOURS / MANCHES --------------------------- */
 function startRound(state) {
   state.turn++;
-  for (const p of state.players) p.attackedThisRound = false;
   // ORDRE DE TOUR FIXE (P0 -> P1 -> ... -> Pn -> P0 ...). Plus de rotation du premier joueur :
   // la rotation créait un espacement inégal au changement de manche (un joueur enchaînait
   // fin+début de manche pendant qu'un autre attendait un tour entier → impression de "je rejoue").
@@ -261,13 +260,12 @@ function legalActions(state, playerId) {
     if (card.kind === 'cor') acts.push({ type: 'PLAY_FINANCE', handIndex: i });
     else if (card.kind === 'clean') acts.push({ type: 'PLAY_FINANCE_CLEAN', handIndex: i });
     else if (card.kind === 'pro' && CONFIG.protectCost <= p.money && !p.protect.includes(card.front)) acts.push({ type: 'PLAY_PROTECT', handIndex: i });
-    else if (card.kind === 'bla' && CONFIG.blanchCost <= p.money && biggestDirty(p)) acts.push({ type: 'PLAY_BLANCH', handIndex: i });
     else if (card.kind === 'den' && CONFIG.denounceCost <= p.money) {
       // on peut viser N'IMPORTE quel front non protégé : le casier est invisible, c'est un pari à l'aveugle
-      for (const t of state.players) if (t !== p && !t.attackedThisRound)
+      for (const t of state.players) if (t !== p)
         for (const fr of FRONTS) if (!t.protect.includes(fr)) acts.push({ type: 'PLAY_DENOUNCE', handIndex: i, targetId: t.id, front: fr });
     } else if (card.kind === 'steal') {
-      for (const t of state.players) if (t !== p && !t.attackedThisRound && cedeableBlocs(state, t, { attackerId: p.id, mode: card.e }).length) acts.push({ type: 'PLAY_STEAL', handIndex: i, targetId: t.id });
+      for (const t of state.players) if (t !== p && cedeableBlocs(state, t, { attackerId: p.id, mode: card.e }).length) acts.push({ type: 'PLAY_STEAL', handIndex: i, targetId: t.id });
     }
   });
   acts.push({ type: 'RECYCLE', handIndexes: [0] });
@@ -303,9 +301,8 @@ function applyAction(state, playerId, action) {
   switch (action.type) {
     case 'BUY_ELECTEUR': res = doBuy(state, p, action.marketIndex); break;
     case 'PLAY_FINANCE': res = doFinance(state, p, action.handIndex); break;
-    case 'PLAY_FINANCE_CLEAN': res = doFinanceClean(state, p, action.handIndex, action.front); break;
+    case 'PLAY_FINANCE_CLEAN': res = doFinanceClean(state, p, action.handIndex); break;
     case 'PLAY_PROTECT': res = doProtect(state, p, action.handIndex); break;
-    case 'PLAY_BLANCH': res = doBlanch(state, p, action.handIndex); break;
     case 'PLAY_DENOUNCE': res = doDenounce(state, p, action.handIndex, action.targetId, action.front); break;
     case 'PLAY_STEAL': res = doSteal(state, p, action.handIndex, action.targetId); break;
     case 'RECYCLE': res = doRecycle(state, p, action.handIndexes); break;
@@ -329,33 +326,23 @@ function doBuy(state, p, idx) {
 }
 function doFinance(state, p, i) {
   const card = p.hand[i]; if (!card || card.kind !== 'cor') return fail(state, 'pas une carte corruption');
-  p.money += card.gain; p.financ[card.front].push({ clean: false, amount: card.gain });
+  p.money += card.gain; p.financ[card.front].push({ clean: false, amount: card.gain }); p.financePlays++; forgetClean(state, p);
   ledger(state, p.id, 'finance_dirty', card.gain, { front: card.front });
   log(state, `${p.name} se finance (+${card.gain} M€, carte posée)`, 'finance');
   discardFromHand(state, p, i); spend(state); return { ok: true, state };
 }
-function doFinanceClean(state, p, i, front) {
+function doFinanceClean(state, p, i) {
   const card = p.hand[i]; if (!card || card.kind !== 'clean') return fail(state, 'pas un financement propre');
-  const fr = FRONTS.includes(front) ? front : decoyFront(p);
-  p.money += card.gain; p.financ[fr].push({ clean: true, amount: card.gain });
-  ledger(state, p.id, 'finance_clean', card.gain, { front: fr });
+  p.money += card.gain; p.financ.Propre.push({ clean: true, amount: card.gain }); p.financePlays++; forgetClean(state, p);   // l'argent propre n'a pas de catégorie
+  ledger(state, p.id, 'finance_clean', card.gain, null);
   log(state, `${p.name} se finance (+${card.gain} M€, carte posée)`, 'finance');
   discardFromHand(state, p, i); spend(state); return { ok: true, state };
 }
-function decoyFront(p) { const withSale = FRONTS.filter(fr => p.financ[fr].some(c => !c.clean)); if (withSale.length) return withSale.sort((a, b) => frontCount(p, b) - frontCount(p, a))[0]; return FRONTS.slice().sort((a, b) => frontCount(p, a) - frontCount(p, b))[0]; }
 function doProtect(state, p, i) {
   const card = p.hand[i]; if (!card || card.kind !== 'pro') return fail(state, 'pas une protection');
   if (CONFIG.protectCost > p.money) return fail(state, "pas assez d'argent");
   p.money -= CONFIG.protectCost; ledger(state, p.id, 'protect', -CONFIG.protectCost, { front: card.front }); if (!p.protect.includes(card.front)) p.protect.push(card.front);
   log(state, `${p.name} protège ${card.front}`, 'protect');
-  discardFromHand(state, p, i); spend(state); return { ok: true, state };
-}
-function doBlanch(state, p, i) {
-  const card = p.hand[i]; if (!card || card.kind !== 'bla') return fail(state, 'pas un blanchiment');
-  const big = biggestDirty(p); if (!big) return fail(state, 'rien à blanchir');
-  if (CONFIG.blanchCost > p.money) return fail(state, "pas assez d'argent");
-  p.money -= CONFIG.blanchCost; ledger(state, p.id, 'blanch', -CONFIG.blanchCost, { front: big.front }); p.financ[big.front][big.idx].clean = true;
-  log(state, `${p.name} blanchit une carte (${big.front})`, 'blanch');
   discardFromHand(state, p, i); spend(state); return { ok: true, state };
 }
 function doDenounce(state, p, i, targetId, front) {   // frappe TOUTE la corruption du front
@@ -364,22 +351,23 @@ function doDenounce(state, p, i, targetId, front) {   // frappe TOUTE la corrupt
   if (CONFIG.denounceCost > p.money) return fail(state, "pas assez d'argent");
   p.money -= CONFIG.denounceCost; ledger(state, p.id, 'denounce_stake', -CONFIG.denounceCost, { target: targetId, front }); p.denounceLaunched++;
   discardFromHand(state, p, i); spend(state);
-  const blocked = t.protect.includes(front) || t.attackedThisRound;
+  const blocked = t.protect.includes(front);
   const saleSum = blocked ? 0 : saleSumFront(t, front);   // somme de TOUTES les cartes sales du front
   if (saleSum <= 0) {   // RATÉ (que du propre / vide / protégé) — l'accusateur ne perd QUE sa mise (2 M€), plus d'amende à la cible
-    p.failedDenounce.push(t.id + ':' + front);   // l'accusateur retient son erreur (IA)
+    p.knownClean.push(t.id + ':' + front);   // l'accusateur sait que cette catégorie est vide (IA)
     log(state, `${p.name} dénonce ${t.name} (${front})… RATÉ : mise de ${CONFIG.denounceCost} M€ perdue`, 'denounce');
     return { ok: true, state };
   }
   // TOUCHÉ : la cible perd TOUTE la corruption du front (les cartes sales sautent)
   t.financ[front] = t.financ[front].filter(c => c.clean);
+  p.knownClean.push(t.id + ':' + front);   // vidée : inutile d'y revenir tant que la cible ne se refinance pas
   let byElecteurs = 0;
   const cashPaid = Math.min(t.money, saleSum);   // part de l'amende réglée en cash (le reste, en électeurs rendus)
   if (t.money >= saleSum) t.money -= saleSum;
   else { const shortfall = saleSum - t.money; t.money = 0; const need = Math.ceil(shortfall / 2); if (t.electeurs.length) { state.pending = { kind: 'debt', playerId: t.id, voixNeeded: need }; byElecteurs = need; } }
   if (cashPaid > 0) ledger(state, t.id, 'fine_cash', -cashPaid, { front, by: p.id, saleSum });
   if (byElecteurs > 0) ledger(state, t.id, 'fine_electeurs', 0, { front, by: p.id, voixNeeded: byElecteurs, saleSum });
-  t.attackedThisRound = true; recompute(t);
+  recompute(t);
   log(state, `${p.name} dénonce ${t.name} (${front}) : −${saleSum} M€${byElecteurs ? ` → rend des électeurs` : ''}`, 'denounce');
   return { ok: true, state };
 }
@@ -397,10 +385,8 @@ function doPayDebt(state, p, idxs) {
 function doSteal(state, p, i, targetId) {   // débauchage : la VICTIME choisit le bloc
   const card = p.hand[i]; if (!card || card.kind !== 'steal') return fail(state, 'pas une carte de vol');
   const t = state.players.find(x => x.id === targetId); if (!t || t === p) return fail(state, 'cible invalide');
-  if (t.attackedThisRound) return fail(state, 'cible déjà attaquée ce tour');
   if (!cedeableBlocs(state, t, { attackerId: p.id, mode: card.e }).length) return fail(state, 'aucun bloc cédable');
   discardFromHand(state, p, i); spend(state);
-  t.attackedThisRound = true;
   state.pending = { kind: 'cede', playerId: t.id, attackerId: p.id, mode: card.e };
   log(state, `${p.name} débauche ${t.name}…`, 'denounce');
   return { ok: true, state };
@@ -447,10 +433,11 @@ function publicState(state, playerId) {
         blocs: p.blocs.slice(), protect: p.protect.slice(),
         electeurs: p.electeurs.map(v => ({ nom: v.nom, bloc: v.bloc, voix: v.voix, family: v.bloc ? FAMILIES[v.bloc] : null, fidele: v.bloc ? isFidele(v.bloc, p.blocs) : false })),
         coalitions: completeFamilies(p.blocs),
-        financCount: mine ? Object.fromEntries(FRONTS.map(f => [f, p.financ[f].length])) : undefined,   // casier INVISIBLE aux autres
-        handCount: p.hand.length, attackedThisRound: p.attackedThisRound,
+        financCount: mine ? Object.fromEntries([...FRONTS, 'Propre'].map(f => [f, p.financ[f].length])) : undefined,   // casier INVISIBLE aux autres
+        handCount: p.hand.length,
+        casierCount: [...FRONTS, 'Propre'].reduce((n, f) => n + p.financ[f].length, 0),   // taille de la pile visible de tous (contenu secret)
         hand: mine ? p.hand.slice() : undefined,
-        financ: mine ? { Justice: p.financ.Justice.slice(), Presse: p.financ.Presse.slice(), Finances: p.financ.Finances.slice() } : undefined,
+        financ: mine ? { Justice: p.financ.Justice.slice(), Presse: p.financ.Presse.slice(), Finances: p.financ.Finances.slice(), Propre: p.financ.Propre.slice() } : undefined,
         finalScore: state.over ? finalScore(p) : undefined,
       };
     }),
@@ -481,19 +468,19 @@ function botChooseAction(state, playerId) {
   const myExposed = exposedSaleFronts(p);
   if (iLead && myExposed.length) {
     const pi = p.hand.findIndex(c => c.kind === 'pro' && myExposed.includes(c.front)); if (pi >= 0 && CONFIG.protectCost <= p.money) return { type: 'PLAY_PROTECT', handIndex: pi };
-    const big = biggestDirty(p); if (big && big.amount >= 6) { const bi = p.hand.findIndex(c => c.kind === 'bla'); if (bi >= 0 && CONFIG.blanchCost <= p.money) return { type: 'PLAY_BLANCH', handIndex: bi }; }
   }
-  // 2. dénoncer le meneur sur son front le plus chargé (≥2 cartes = meilleur pari, hors ratés connus)
+  // 2. dénoncer un rival menaçant — UNIQUEMENT avec l'info publique (comme un humain) : il s'est financé
+  //    plusieurs fois, et on devine une catégorie non protégée qu'on ne sait pas déjà vide.
   const di = p.hand.findIndex(c => c.kind === 'den');
   if (di >= 0 && CONFIG.denounceCost <= p.money) {
-    const tgt = others.filter(q => !q.attackedThisRound && (q.voix >= state.X - 10 || q.voix >= p.voix + 5))
-      .map(q => { const fr = FRONTS.filter(f => !q.protect.includes(f) && !p.failedDenounce.includes(q.id + ':' + f)).sort((a, b) => frontCount(q, b) - frontCount(q, a))[0]; return { q, fr, n: fr ? frontCount(q, fr) : 0 }; })
-      .filter(x => x.fr && x.n >= 2).sort((a, b) => b.q.voix - a.q.voix)[0];
-    if (tgt) return { type: 'PLAY_DENOUNCE', handIndex: di, targetId: tgt.q.id, front: tgt.fr };
+    const tgt = others.filter(q => q.financePlays >= 2 && (q.voix >= state.X - 10 || q.voix >= p.voix + 5))
+      .map(q => ({ q, frs: FRONTS.filter(f => !q.protect.includes(f) && !p.knownClean.includes(q.id + ':' + f)) }))
+      .filter(x => x.frs.length).sort((a, b) => b.q.voix - a.q.voix)[0];
+    if (tgt) return { type: 'PLAY_DENOUNCE', handIndex: di, targetId: tgt.q.id, front: tgt.frs[Math.floor(nextRand(state) * tgt.frs.length)] };
   }
   // 3. voler un bloc au meneur
   const si = p.hand.findIndex(c => c.kind === 'steal');
-  if (si >= 0) { const card = p.hand[si]; const tgt = others.filter(q => !q.attackedThisRound && q.voix >= p.voix && cedeableBlocs(state, q, { attackerId: p.id, mode: card.e }).length).sort((a, b) => b.voix - a.voix)[0]; if (tgt) return { type: 'PLAY_STEAL', handIndex: si, targetId: tgt.id }; }
+  if (si >= 0) { const card = p.hand[si]; const tgt = others.filter(q => q.voix >= p.voix && cedeableBlocs(state, q, { attackerId: p.id, mode: card.e }).length).sort((a, b) => b.voix - a.voix)[0]; if (tgt) return { type: 'PLAY_STEAL', handIndex: si, targetId: tgt.id }; }
   // 5. acheter le meilleur bloc (favorise les coalitions ; respecte les incompatibilités)
   let best = -1, bestScore = -1;
   state.market.forEach((c, i) => {

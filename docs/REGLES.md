@@ -6,7 +6,11 @@
 > Jeu jouable (solo + en ligne) : `index.html` ; catalogue des cartes + bac à sable d'équilibrage : `catalogue.html` (à ouvrir dans un navigateur).
 > Dernière mise à jour : 27 juin 2026.
 >
-> 🔴 **MODÈLE CIBLE = v0.7 « corruption cachée » → voir §16. C'est ce qui fait foi pour le dev.** Les sections §3–§9 décrivent le modèle v0.5 (corruption visible) ; §16 les **remplace** : corruption cachée, dénonciation qui frappe l'**argent** en visant **tout un front**, voix lues sur les cartes, familles/coalitions + **incompatibilités renforcées**, **débauchage-carte** (la victime choisit), **parti secret à double face** (famille interdite + famille cible à +3 voix ; remplace pouvoirs + objectifs). **Deck d'électeurs 57 blocs. Seuil = 45 voix (fixe, tous les nombres de joueurs)** — validé par le `simulate()` du moteur : ~100 % des parties finies au seuil de 2 à 6 joueurs, ~15 manches (voir §16.7). Le code `src/engine.js` **fait foi**.
+> ✅ **LA RÉFÉRENCE DES RÈGLES EST LE LIVRET DE RÈGLES (version poche, 18 nov. 2026)** — `JeuxCorruption/design/livret/Caisse-Noire-Livret-de-regles-poche.pdf`. **Il fait foi** ; le moteur `src/engine.js` et l'interface y sont alignés. Ce document-ci est le **journal de conception** (historique v0.3 → v0.7) : en cas de contradiction, c'est le livret qui a raison.
+>
+> **Règles actuelles en bref (livret)** : 2–6 joueurs · départ 7 M€ + 5 cartes · marché de 8 groupes · à ton tour : +3 M€, 2 actions, repioche à 5. **6 actions** : acheter un groupe (4/8/12 M€ → 2/4/6 voix) · se financer (propre +3/+6, sale +3/+6/+9 avec une catégorie Justice/Presse/Finances, rangé face cachée dans le **casier**) · **recycler** jusqu'à 2 cartes · **dénoncer** (2 M€, un rival + une catégorie : touché = il paie tout son sale de la catégorie, raté = rien) · **débaucher** (gratuit, la victime cède un groupe isolé) · **se protéger** (5 M€, une catégorie bloquée pour toute la partie, publique). **Coalition** = 3 groupes d'une famille → +1 voix par groupe, intouchables au débauchage. **16 incompatibilités** (à l'achat seulement). Dette : tout l'argent, puis 2 M€ par voix rendue (arrondi au-dessus), groupes remis sur le paquet. **On peut attaquer un rival autant de fois qu'on veut.** **Pas de blanchiment, pas de partis secrets, pas de coups tactiques.** Fin : la manche où quelqu'un atteint **45 voix** ; plus de voix gagne, égalité → le plus riche ; fin anticipée si paquet + marché vides ou 40 manches. Deck : 57 groupes, 83 combines (27 sales, 14 propres, 20 dénonciations, 10 débauchages, 12 protections).
+>
+> 🗄️ *(historique)* **MODÈLE CIBLE = v0.7 « corruption cachée » → voir §16. C'est ce qui fait foi pour le dev.** Les sections §3–§9 décrivent le modèle v0.5 (corruption visible) ; §16 les **remplace** : corruption cachée, dénonciation qui frappe l'**argent** en visant **tout un front**, voix lues sur les cartes, familles/coalitions + **incompatibilités renforcées**, **débauchage-carte** (la victime choisit), **parti secret à double face** (famille interdite + famille cible à +3 voix ; remplace pouvoirs + objectifs). **Deck d'électeurs 57 blocs. Seuil = 45 voix (fixe, tous les nombres de joueurs)** — validé par le `simulate()` du moteur : ~100 % des parties finies au seuil de 2 à 6 joueurs, ~15 manches (voir §16.7). Le code `src/engine.js` **fait foi**.
 
 ---
 
@@ -379,7 +383,7 @@ Les **électeurs restent face visible** devant toi : **voix = somme de tes carte
 **Dénoncer** (2 M€) : tu désignes un rival **et UN de ses trois fronts** (Justice / Presse / Finances). Son casier est **totalement invisible** — tu ne vois ni le contenu, ni même le nombre de cartes : c'est un pari **à l'aveugle** (a-t-il fraudé là… ou pas du tout ?) :
 - **Touché** (au moins une carte sale sur ce front) → **scandale** : la cible perd, en argent, la **SOMME de TOUTES ses cartes sales de ce front** (toutes défaussées). Elle paie d'abord sur sa **roulette** ; **si le cash ne suffit pas**, elle paie le manque en **rendant des électeurs de SON choix** (≈ 2 M€ / voix) qui **retournent au marché**.
 - **Raté** (le front n'a que des leurres propres, ou il est vide/protégé) → **échec** : l'accusateur perd **juste ses 2 M€ de mise** (et il a cramé son action). *(Décision EJ, 2026-07 : plus d'amende de diffamation versée à la cible — ça décourageait trop de dénoncer.)* Dénoncer reste un pari (2 M€ + une action pour rien si tu te trompes), mais sans récompenser la cible.
-- **Un seul scandale subi par manche** (anti-acharnement).
+- ~~Un seul scandale subi par manche~~ — **supprimé (livret)** : on peut attaquer un rival autant de fois qu'on veut.
 
 > **Le rôle des leurres propres :** empilés sur un front, ils gonflent le compteur (les autres voient une pile épaisse sans savoir ce qu'elle vaut). Un front qui n'a **que** du propre appâte une dénonciation **ratée** → l'attaquant perd sa mise pour rien. C'est le bluff : cacher son sale, ou faire croire qu'on en a.
 
@@ -387,7 +391,7 @@ Les **électeurs restent face visible** devant toi : **voix = somme de tes carte
 
 **Défenses** (3 catégories → 3 protections) :
 - **Protection** (5 M€) — bouclier permanent sur une catégorie : toute dénonciation y rate. Une par catégorie : **Juge acheté** (Justice), **Médias corrompus** (Presse), **Compte offshore** (Finances). **La protection est PUBLIQUE** : les adversaires voient quelles catégories tu as protégées (une dénonciation dessus est un ratage assuré).
-- **Blanchiment** (3 M€) — rend une de tes cartes sales **propre** (elle n'est plus dénonçable).
+- ~~Blanchiment~~ — **retiré (livret)** : la protection est la seule défense.
 
 > **Plus de coups tactiques** (décision EJ, 2026-07). Les cartes « Élément de langage », « Remise de campagne », « Incohérence », « Promesse intenable » et « Renvoi d'ascenseur » sont **retirées du jeu**. Conséquences : la dénonciation ne peut plus être **annulée** (l'Élément de langage n'existe plus) et les **incompatibilités sont absolues** (l'Incohérence ne les contourne plus). Calibrage revérifié : seuil 45, ~14-15 manches, 100 % des parties finies au seuil (N=2..6).
 
@@ -403,7 +407,7 @@ En début de partie, chaque joueur reçoit **1 carte Parti face cachée** (aléa
 - **Familles** : 8 familles (voir §15.1), **57 blocs uniques** répartis dessus. La plupart des familles ont au moins un **gros bloc (12 M€ / 6 voix)** ; quelques familles n'en ont pas (déséquilibre thématique assumé). **3 blocs d'une même famille = +3 voix**, puis **+1 par bloc** en plus.
 - **Incompatibilités renforcées** : de nombreuses **paires d'électeurs s'excluent** (tu ne peux pas détenir les deux — ex. Chasseurs × Animalistes, Patronat × CGT, Flics × Émeutiers…). Ça ralentit la course aux voix, oblige à choisir sa ligne, et **allonge la partie**. *(À l'échelle du moteur : une liste de paires interdites ; à l'achat, on refuse un bloc incompatible avec un bloc déjà détenu.)*
 - **Coalition complète = électorat fidèle → involable** (protégé du vol). Si la famille est ta **cible** secrète (§16.5), la coalition rapporte **+3 voix de plus**.
-- **Débauchage = une CARTE** (vol de voix) : tu la joues sur un rival ; **c'est la victime qui choisit** quel **électeur isolé** (hors coalition complète) elle te cède — le bloc passe dans ta zone (tu gagnes ses voix, elle les perd). Partage le plafond « 1 attaque subie / manche » avec la dénonciation. *(Une seule carte de vol : l'ancienne « OPA » a été fusionnée dans Débauchage.)*
+- **Débauchage = une CARTE** (vol de voix) : tu la joues sur un rival ; **c'est la victime qui choisit** quel **électeur isolé** (hors coalition complète) elle te cède — le bloc passe dans ta zone (tu gagnes ses voix, elle les perd). Pas de plafond d'attaques (livret). *(Une seule carte de vol : l'ancienne « OPA » a été fusionnée dans Débauchage.)*
 
 ## 16.7 Économie & seuil (calibré par simulation v0.7)
 - Départ **7 M€**, revenu **+3/tour**, main **5**, garde-fou **~40 manches** (jamais atteint en pratique).

@@ -91,7 +91,7 @@ L(`Parties simulées : ${nGames}  (N=${NS.join(',')} × ${GAMES_PER_N})   mouvem
 L(`\n--- 1. LISTE DE PRIX : montants à PAYER (joueur → banque) ---`);
 const payRows = pct(payAmounts);
 L('  ' + fmtRow(payRows));
-L(`  (achats électeurs 4/8/12 · protéger 5 · blanchir 3 · dénoncer 2 · amendes = variables)`);
+L(`  (achats électeurs 4/8/12 · protéger 5 · dénoncer 2 · amendes = variables)`);
 
 L(`\n--- 2. montants ENCAISSÉS (banque → joueur) ---`);
 L('  ' + fmtRow(pct(recvAmounts)));

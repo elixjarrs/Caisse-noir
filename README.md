@@ -5,7 +5,7 @@
 > **Jeu de cartes satirique de corruption électorale — 2 à 6 joueurs.**
 > Tu diriges un parti en campagne : finance-toi par la corruption pour acheter des voix, mais chaque combine peut être dénoncée. Premier au seuil de voix → élection gagnée.
 
-**Statut : prototype jouable — modèle v0.6 « corruption cachée ».** Tu te finances **en secret** (les autres voient ton argent monter, pas s'il est propre ou sale) ; la **dénonciation est un pari** qui frappe l'argent ; les voix viennent des électeurs + des **coalitions** ; chaque joueur a un **rôle secret** (pouvoir + objectif). Calibré par simulation (~11 manches, **≥ 98 %** des parties par le seuil, 2→6 joueurs). Spec complète : `docs/REGLES.md §16`.
+**Statut : jeu jouable (solo + en ligne), aligné sur le livret de règles (version poche, 18 nov. 2026), qui fait foi.** Résumé des règles en tête de `docs/REGLES.md`.
 
 ---
 

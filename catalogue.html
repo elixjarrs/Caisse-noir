@@ -54,7 +54,7 @@ table.bal th{background:var(--surface2);color:var(--gold-d);font-family:Fredoka}
 <body>
 <header>
   <h1>🗳️ Caisse Noire — Catalogue <span style="color:var(--muted);font-size:15px">(v0.7 « corruption cachée »)</span></h1>
-  <p>Généré depuis le moteur <code>src/engine.js</code>. Dénonciation = <b>pari à l'aveugle sur une catégorie de fraude</b> (casier invisible ; touché → la cible paie <b>tout son sale</b> de cette catégorie) · <b>parti secret à double face</b> (famille interdite + famille cible à +3 voix) · débauchage/OPA = cartes (la victime cède un bloc) · <b>incompatibilités renforcées</b>. Seuil = <b>45 voix</b>. · <a href="index.html">▶ Jouer</a></p>
+  <p>Généré depuis le moteur <code>src/engine.js</code>, aligné sur le <b>livret de règles</b> (qui fait foi). Dénonciation = <b>pari à l'aveugle sur une catégorie de fraude</b> (touché → la cible paie <b>tout son sale</b> de cette catégorie, raté → rien) · Débauchage = la victime cède un groupe isolé · <b>16 incompatibilités</b> · on peut attaquer un rival autant de fois qu'on veut. Seuil = <b>45 voix</b>. · <a href="index.html">▶ Jouer</a></p>
 </header>
 <div class="wrap"><div class="filterbar" id="filter"></div><div id="body"></div></div>
 
@@ -64,7 +64,7 @@ const CN = window.CaisseNoire;
 const $ = s => document.querySelector(s);
 const frontClass = {Justice:"t-justice",Presse:"t-presse",Finances:"t-finances"};
 const blocName = b => { const v=CN.ELECTEURS.find(x=>x.bloc===b); return v?v.nom:b; };
-const SECTIONS = ["Tout","Électeurs","Incompatibilités","Corruption","Propre","Attaques","Défenses","Partis","Équilibrage"];
+const SECTIONS = ["Tout","Électeurs","Incompatibilités","Corruption","Propre","Attaques","Défenses","Équilibrage"];
 let cur = "Tout";
 function chips(){ const f=$("#filter"); f.innerHTML=""; SECTIONS.forEach(s=>{ const c=document.createElement("div"); c.className="chip"+(s===cur?" active":""); c.textContent=s; c.onclick=()=>{cur=s;chips();render();}; f.appendChild(c); }); }
 const show = s => cur==="Tout"||cur===s;
@@ -74,39 +74,33 @@ function votCard(v){ return `<div class="card electeur"><div class="nom">${v.nom
 function render(){
   let h="";
   if(show("Électeurs")){
-    h+=`<h2 class="sec-title">Électeurs — ${CN.ELECTEURS.length} blocs uniques (8 familles)</h2><p class="sec-sub">Réunir <b>3 blocs d'une même famille</b> = coalition complète → <b>+3 voix</b> (puis +1/bloc), et ces blocs deviennent <b>fidèles → involables</b> (protégés du vol). Chaque joueur a une <b>famille interdite secrète</b> (jamais achetable) et une <b>famille cible secrète</b> (coalition dessus = <b>+3 voix bonus</b>, soit +6 avec la coalition).</p>`;
+    h+=`<h2 class="sec-title">Groupes d'électeurs — ${CN.ELECTEURS.length} groupes uniques (8 familles)</h2><p class="sec-sub">Trois tailles : petit (4 M€, 2 voix), moyen (8 M€, 4 voix), gros (12 M€, 6 voix). Réunir <b>3 groupes d'une même famille</b> = coalition : chaque groupe rapporte <b>+1 voix</b> (3 groupes → +3, 4 → +4…), et ils ne peuvent plus être débauchés.</p>`;
     Object.keys(CN.FAMILY_DEF).forEach(fam=>{ const list=CN.ELECTEURS.filter(v=>v.family===fam);
       h+=`<div class="famhead">👥 ${fam} <span style="color:var(--muted);font-weight:600;font-size:12px">(${list.length})</span></div><div class="grid">${list.map(votCard).join("")}</div>`; });
   }
   if(show("Incompatibilités")){
-    h+=`<h2 class="sec-title">Incompatibilités exclusives (${CN.INCOMPAT.length} paires)</h2><p class="sec-sub">Tu ne peux <b>pas détenir les deux</b> blocs d'une paire (achat refusé). Ça t'oblige à choisir ta ligne et ralentit la course. <i>(Les incompatibilités sont absolues.)</i></p>
+    h+=`<h2 class="sec-title">Incompatibilités exclusives (${CN.INCOMPAT.length} paires)</h2><p class="sec-sub">Tu ne peux jamais <b>acheter</b> un groupe incompatible avec l'un des tiens (dans les deux sens). <i>Elles ne s'appliquent qu'à l'achat : un groupe débauché te rejoint même s'il est incompatible.</i></p>
       <div class="pairs">${CN.INCOMPAT.map(([a,b])=>`<span class="pair">${blocName(a)} ✗ ${blocName(b)}</span>`).join("")}</div>`;
   }
   if(show("Corruption")){
     let g=""; ["Justice","Presse","Finances"].forEach(fr=>{ combines("cor").filter(c=>c.front===fr).sort((a,b)=>a.gain-b.gain).forEach(c=>{
       g+=`<div class="card sale"><div class="nom">${c.nom}</div><span class="tag ${frontClass[fr]}">SALE · ${fr}</span><div class="desc">+<b>${c.gain} M€</b> d'argent sale, catégorie ${fr}. Si on te dénonce sur ${fr}, tu recraches ce montant (avec tout ton sale de cette catégorie).</div><div class="foot"><span class="voix">+${c.gain} M€</span><span class="malus">−${c.gain} si dénoncé</span></div></div>`; }); });
-    h+=`<h2 class="sec-title">Corruption (SALE) — 3 catégories × 3/6/9</h2><p class="sec-sub">Argent sale rangé dans sa <b>catégorie de fraude</b> (Justice, Presse ou Finances). Une dénonciation sur cette catégorie frappe <b>toute</b> ta corruption qui s'y trouve → tu perds la somme d'un coup. Les autres ne voient <b>rien</b> de ton casier (ni contenu, ni nombre de cartes) : à eux de deviner où tu as fraudé.</p><div class="grid">${g}</div>`;
+    h+=`<h2 class="sec-title">Corruption (SALE) — 3 catégories × 3/6/9</h2><p class="sec-sub">Argent sale rangé dans sa <b>catégorie de fraude</b> (Justice, Presse ou Finances). Une dénonciation sur cette catégorie frappe <b>toute</b> ta corruption qui s'y trouve → tu perds la somme d'un coup. Les autres voient seulement <b>combien</b> de cartes contient ton casier, jamais leur contenu ni leur catégorie : à eux de deviner où tu as fraudé.</p><div class="grid">${g}</div>`;
   }
   if(show("Propre")){
     let g=""; combines("clean").sort((a,b)=>a.gain-b.gain).forEach(c=>g+=`<div class="card propre"><div class="nom">${c.nom}</div><span class="tag t-finances">PROPRE · sûr</span><div class="desc">+${c.gain} M€, 100 % légal, jamais dénonçable. Sert passivement de leurre (le moteur la classe tout seul) : une catégorie remplie de propre fait <b>rater</b> une dénonciation → l'attaquant perd sa mise.</div><div class="foot"><span class="voix">+${c.gain} M€</span><span style="color:var(--money);font-weight:800">aucun risque</span></div></div>`);
     h+=`<h2 class="sec-title">Financement PROPRE — leurres (3 / 6)</h2><p class="sec-sub">Argent sûr (plafonne à +6 ; le +9 est réservé au sale). Le joueur <b>ne choisit pas de catégorie</b> : il encaisse juste de l'argent légal, la carte sert de leurre en coulisse. Ratio ~2 sales pour 1 propre.</p><div class="grid">${g}</div>`;
   }
   if(show("Attaques")){
-    const deb=combines("steal").find(c=>c.e==="debauchage"), opa=combines("steal").find(c=>c.e==="opa"), den=combines("den")[0];
+    const deb=combines("steal").find(c=>c.e==="debauchage"), den=combines("den")[0];
     const g=`
-      <div class="card att"><div class="nom">Dénonciation ×${den.n}</div><span class="tag">Attaque · 2 M€</span><div class="desc"><b>PARI sur une catégorie</b> : la cible paie <b>toute</b> sa corruption cachée de cette catégorie. Que du propre / vide → tu perds <b>juste ta mise (2 M€)</b>, rien pour la cible.</div></div>
-      <div class="card att"><div class="nom">Débauchage ×${deb.n}</div><span class="tag">Attaque · carte</span><div class="desc">La <b>victime choisit</b> quel bloc <b>isolé</b> elle te cède (voix + famille). Une coalition complète est involable.</div></div>
-      <div class="card att"><div class="nom">OPA électorale ×${opa.n}</div><span class="tag">Attaque · carte</span><div class="desc">Comme le débauchage, mais la victime doit céder un de ses <b>meilleurs</b> blocs isolés.</div></div>`;
-    h+=`<h2 class="sec-title">Attaques</h2><p class="sec-sub">La dénonciation frappe l'ARGENT (un pari à l'aveugle sur une catégorie entière). Le vol transfère un <b>bloc entier</b>. On ne subit qu'UNE attaque par manche.</p><div class="grid">${g}</div>`;
+      <div class="card att"><div class="nom">Dénonciation ×${den.n}</div><span class="tag">Attaque · 2 M€</span><div class="desc"><b>Un rival, une catégorie</b> : touché (sale dedans, non protégée) → il paie <b>tout</b> son sale de cette catégorie à la banque, puis défausse ces cartes. Raté → il ne paie rien.</div></div>
+      <div class="card att"><div class="nom">Débauchage ×${deb.n}</div><span class="tag">Attaque · gratuit</span><div class="desc">La <b>victime choisit</b> quel groupe <b>isolé</b> elle te cède. Les groupes en coalition sont intouchables ; les incompatibilités ne s'appliquent pas au débauchage.</div></div>`;
+    h+=`<h2 class="sec-title">Attaques</h2><p class="sec-sub">La dénonciation frappe l'ARGENT (un pari à l'aveugle sur une catégorie entière). Le débauchage transfère un <b>groupe entier</b>. On peut attaquer le même rival <b>autant de fois</b> qu'on veut.</p><div class="grid">${g}</div>`;
   }
   if(show("Défenses")){
-    let g=""; combines("pro").forEach(c=>g+=`<div class="card def"><div class="nom">${c.nom}</div><span class="tag ${frontClass[c.front]}">Protection · 5 M€</span><div class="desc">Bouclier permanent sur ${c.front} — toute dénonciation y rate.</div></div>`);
-    g+=`<div class="card def"><div class="nom">Blanchiment</div><span class="tag">Défense · 3 M€</span><div class="desc">Rend une de tes cartes sales <b>propre</b> (plus dénonçable).</div></div>`;
-    h+=`<h2 class="sec-title">Défenses (3 catégories → 3 protections)</h2><p class="sec-sub">Protéger une catégorie (bouclier permanent, <b>visible de tous</b>) ou blanchir une carte sale.</p><div class="grid">${g}</div>`;
-  }
-  if(show("Partis")){
-    let g=""; CN.FAMILY_LIST.forEach(fam=>g+=`<div class="card fam"><div class="nom">${CN.PARTY_BY_FAMILY[fam]||"?"}</div><span class="tag" style="color:var(--red);border-color:#f0c0b5;background:#fdeeeb">Famille interdite</span><div class="desc">⛔ Ne peut jamais acheter : <b>${fam}</b>. C'est <b>toute</b> l'asymétrie — secrète, sans aucun signal économique. Les autres doivent la deviner.</div></div>`);
-    h+=`<h2 class="sec-title">Partis = parti secret à double face</h2><p class="sec-sub">Chaque joueur reçoit 1 carte Parti face cachée, connue de lui seul : une <b>famille interdite</b> (jamais achetable, ci-dessous) <b>et</b> une <b>famille cible</b> distincte (compléter sa coalition = <b>+3 voix bonus</b>). Remplace les anciens pouvoirs et objectifs à points. Révélé à la fin.</p><div class="grid">${g}</div>`;
+    let g=""; combines("pro").forEach(c=>g+=`<div class="card def"><div class="nom">${c.nom}</div><span class="tag ${frontClass[c.front]}">Protection · 5 M€</span><div class="desc">Plus personne ne peut te dénoncer en ${c.front}, jusqu'à la fin de la partie. Publique. ×${c.n}</div></div>`);
+    h+=`<h2 class="sec-title">Défenses (3 catégories → 3 protections)</h2><p class="sec-sub">Une seule carte protège ton argent sale : la protection, permanente et <b>visible de tous</b>. Elle se pose pendant ton tour, jamais en réaction.</p><div class="grid">${g}</div>`;
   }
   if(show("Équilibrage")){
     h+=`<h2 class="sec-title">📊 Bac à sable d'équilibrage</h2><p class="sec-sub">Milliers de parties simulées avec le moteur v0.7. Seuil <b>45 voix</b> (fixe).</p>
