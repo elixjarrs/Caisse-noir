@@ -106,6 +106,8 @@ input::placeholder{color:var(--dim)}
 .tools{display:flex;gap:8px;align-items:center}
 .tools select{background:transparent;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:6px 10px;font:inherit;font-size:12px}
 .tools .btn{padding:7px 14px;font-size:11px}
+.shopbtn{text-decoration:none;border-color:var(--red);color:#fff;display:inline-flex;align-items:center}
+.shopbtn:hover{background:var(--red)}
 .roompill{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:5px 11px}
 
 /* adversaires : une ligne de fiches compactes */
@@ -270,6 +272,33 @@ input::placeholder{color:var(--dim)}
 @keyframes ytFade{0%{opacity:0}10%{opacity:1}72%{opacity:1}100%{opacity:0}}
 @keyframes ytIn{0%{opacity:0;transform:scale(.6) rotate(-3deg)}100%{opacity:1;transform:scale(1) rotate(-2deg)}}
 @keyframes ytBar{to{width:min(70%,420px)}}
+
+/* annonce des règles au début de la partie (même format que « À toi de jouer ») */
+#intro{position:fixed;inset:0;z-index:85;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(3,3,4,.9);backdrop-filter:blur(6px);cursor:pointer;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+#intro.on{display:flex;animation:bFade .3s ease}
+.islide{text-align:center;max-width:min(760px,100%);min-width:0;animation:iIn .45s cubic-bezier(.2,.9,.3,1) both}
+.islide .ytk{font-size:clamp(11px,1vw,13px);font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:var(--red)}
+.islide h2{font-family:var(--display);font-size:clamp(40px,6.4vw,96px);line-height:1;color:#fff;margin:10px 0 0;transform:rotate(-2deg)}
+.icards{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,1.2vw,16px);margin:clamp(16px,3.4vh,34px) 0}
+.icards img{height:clamp(90px,min(24vh,calc((100vw - 76px)/3*1.397)),240px);width:auto;min-width:0;filter:drop-shadow(0 14px 26px rgba(0,0,0,.8));animation:iCard .55s cubic-bezier(.3,1.3,.5,1) both}
+.icards img.bill{height:clamp(50px,min(12vh,calc((100vw - 60px)/2*.72)),120px)}
+.islide p{font-size:clamp(15px,1.45vw,20px);line-height:1.5;color:var(--muted);margin:0 auto;max-width:620px}
+.islide p b{color:#fff;font-weight:600}
+.idots{display:flex;gap:8px}
+.idots i{width:8px;height:8px;border-radius:999px;background:var(--line2);transition:.3s}
+.idots i.on{width:26px;background:var(--red)}
+.iskip{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px}
+.ihint{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+@keyframes iIn{from{opacity:0;transform:translateY(16px)}}
+@keyframes iCard{from{opacity:0;transform:translateY(30px) scale(.85)}}
+/* fiche des règles */
+.rules h3{font-family:var(--display);font-size:21px;margin:18px 0 6px;color:#fff}
+.rules p{margin:0 0 6px;color:var(--muted);font-size:13.5px;line-height:1.55}
+.rules p b{color:#fff;font-weight:600}
+.rules .acts{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}
+.rules .acts td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--muted)}
+.rules .acts td:first-child{color:#fff;font-weight:600;white-space:nowrap}
+.rules .acts td:nth-child(2){font-family:var(--display);color:var(--red-l);white-space:nowrap;font-size:15px}
 
 /* scandale : dénonciation réussie */
 #busted{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:radial-gradient(70% 60% at 50% 50%,rgba(60,0,4,.55),rgba(0,0,0,.88));backdrop-filter:blur(5px);cursor:pointer;padding:20px}
@@ -440,29 +469,7 @@ input::placeholder{color:var(--dim)}
 .famgrp .choices{margin-top:0}
 .choice .cv{float:right;font-family:var(--display);font-size:16px;color:var(--muted)}
 
-/* ============ HISTORIQUE DES PARTIES ============ */
-.modal.wide{max-width:960px;width:100%}
-.htabs{display:flex;gap:6px;margin:14px 0 12px;flex-wrap:wrap}
-.htab{padding:7px 14px;border:1px solid var(--line2);border-radius:999px;cursor:pointer;font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.htab.on{background:var(--red);border-color:var(--red);color:#fff}
-.hsum{width:100%;border-collapse:collapse;font-size:12.5px}
-.hsum th,.hsum td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-.hsum th:first-child,.hsum td:first-child{text-align:left}
-.hsum th{font-size:9.5px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:600}
-.hsum tr.win td{color:#fff;font-weight:600}
-.hsum .neg{color:var(--red-l)} .hsum .pos{color:#fff}
-.hjournal{max-height:54vh;overflow:auto;font-size:12.5px;line-height:1.55;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.hjournal .ln{padding:2px 0;border-bottom:1px solid var(--line)}
-.hjournal .ln.turn{border-top:1px solid var(--line2);margin-top:6px;padding-top:6px}
-.hjournal .win{color:#fff;font-weight:600}.hjournal .denounce{color:var(--red-l)}
-.hjournal .income{color:var(--dim)}
-.hlist{display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow:auto;margin-top:6px}
-.hrow{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
-.hrow .hmeta{flex:1;min-width:0}
-.hrow .hmeta b{font-size:13.5px}
-.hrow .hmeta span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
-.hrow .btn{padding:6px 12px;font-size:10.5px}
-.hempty{color:var(--muted);text-align:center;padding:28px 10px;font-size:13px}
+.modal.wide{max-width:760px;width:100%}
 </style>
 </head>
 <body>
@@ -489,7 +496,8 @@ input::placeholder{color:var(--dim)}
         </div>
       </div>
     </div>
-    <div class="note">Version bêta : jouez entre amis. · <a href="#" onclick="openHistoryList();return false">Parties enregistrées (<span id="histCount">0</span>)</a> · <a href="catalogue.html">Catalogue des cartes</a></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn" onclick="openRules()">Règles du jeu</button><a class="btn shopbtn" href="https://caissenoire.fr/" target="_blank" rel="noopener">Commander le jeu</a></div>
+    <div class="note">Version bêta : jouez entre amis. · <a href="assets/livret-caisse-noire.pdf" target="_blank" rel="noopener">Livret de règles (PDF)</a></div>
   </div>
 </div>
 
@@ -521,6 +529,8 @@ input::placeholder{color:var(--dim)}
     <div class="tools">
       <span class="roompill" id="roomPill" style="display:none"></span>
       <select id="speed" title="Rythme IA"><option value="1100">IA lente</option><option value="650" selected>IA normale</option><option value="220">IA rapide</option></select>
+      <a class="btn shopbtn" href="https://caissenoire.fr/" target="_blank" rel="noopener">Commander le jeu</a>
+      <button class="btn ghost" onclick="openRules()">Règles</button>
       <button class="btn ghost" onclick="leaveTable()">Quitter</button>
     </div>
     <button id="menuBtn" aria-label="Menu" onclick="openMenu()"><i></i></button>
@@ -564,6 +574,7 @@ input::placeholder{color:var(--dim)}
 <div id="toast"></div>
 <div id="busted" onclick="closeBusted()"></div>
 <div id="yourturn"></div>
+<div id="intro" onclick="nextIntro()"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="src/engine.js"></script>
@@ -674,7 +685,6 @@ function setBusy(){ busy = true; clearTimeout(busyTimer); busyTimer = setTimeout
 function buildSeatPicker(elId, get, set){ const e=$(elId); e.innerHTML=""; for(let n=2;n<=6;n++){ const b=document.createElement("button"); b.className="seat"+(n===get()?" on":""); b.textContent=n; b.onclick=()=>{ set(n); buildSeatPicker(elId,get,set); }; e.appendChild(b); } }
 buildSeatPicker("#seatsSolo", ()=>soloSeats, n=>soloSeats=n);
 setTimeout(preloadCards, 200);   // les cartes se chargent pendant l'écran d'accueil
-updateHistCount();
 function showScreen(name){ ["setup","lobby"].forEach(s=>$("#"+s).style.display=(s===name?"block":"none")); $("#table").style.display=(name==="table"?"grid":"none"); document.body.classList.toggle("ingame", name==="table"); }
 function pseudo(){ return ($("#pseudo").value||"").trim(); }
 function nameOk(){ if(!pseudo()){ toast("Entre ton pseudo d'abord"); return false; } NET.name=pseudo(); return true; }
@@ -721,14 +731,14 @@ function startSolo(){
   for(let i=0;i<total;i++){ NET.seats.push({seat:i, clientId:i===0?NET.clientId:null, name:i===0?(pseudo()||"Toi"):("IA "+i), isBot:i!==0}); nm.push(i===0?(pseudo()||"Toi"):("IA "+i)); }
   S=CN.createGame({ nPlayers:total, names:nm });
   botSpeed=+$("#speed").value; $("#speed").onchange=e=>botSpeed=+e.target.value;
-  $("#roomPill").style.display="none"; gameOverShown=false; resetAnims(); showScreen("table");
+  $("#roomPill").style.display="none"; gameOverShown=false; resetAnims(); startIntro(); showScreen("table");
   VIEW=viewFor(0); render(); driveHost();
 }
 function genRoom(){ const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let r=""; for(let i=0;i<4;i++) r+=a[Math.floor(Math.random()*a.length)]; return r; }
 function connectChannel(room, asHost){
   NET.online=true; NET.isHost=asHost; NET.room=room; NET.started=false; NET.mySeat=null;
   NET.channel=sb.channel("caisse-"+room,{config:{broadcast:{self:false},presence:{key:NET.clientId}}});
-  NET.channel.on("broadcast",{event:"action"},onAction).on("broadcast",{event:"state"},onState).on("broadcast",{event:"start"},onStart).on("broadcast",{event:"history"},onHistory).on("presence",{event:"sync"},onPresenceSync)
+  NET.channel.on("broadcast",{event:"action"},onAction).on("broadcast",{event:"state"},onState).on("broadcast",{event:"start"},onStart).on("presence",{event:"sync"},onPresenceSync)
     .subscribe(st=>{ if(st==="SUBSCRIBED"){ NET.channel.track({clientId:NET.clientId,name:NET.name,isHost:asHost}); enterLobby(asHost,room); } else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT") toast("Connexion temps réel impossible"); });
 }
 function createTable(){ if(!nameOk()) return; connectChannel(genRoom(), true); }
@@ -745,7 +755,7 @@ function hostStart(){
   const others=list.filter(p=>p.clientId!==NET.clientId); const humans=[host,...others];
   const total=Math.min(6,Math.max(2,Math.max(hostSeats,humans.length))); NET.seats=[]; const nm=[];
   for(let i=0;i<total;i++){ if(i<humans.length){ NET.seats.push({seat:i,clientId:humans[i].clientId,name:humans[i].name||("Joueur "+(i+1)),isBot:false}); nm.push(humans[i].name||("Joueur "+(i+1))); } else { NET.seats.push({seat:i,clientId:null,name:"IA "+i,isBot:true}); nm.push("IA "+i); } }
-  NET.mySeat=0; NET.started=true; gameOverShown=false; resetAnims();
+  NET.mySeat=0; NET.started=true; gameOverShown=false; resetAnims(); startIntro();
   S=CN.createGame({ nPlayers:total, names:nm, seed:(Math.random()*0x7fffffff)>>>0 });
   botSpeed=+$("#speed").value; $("#speed").onchange=e=>botSpeed=+e.target.value;
   NET.channel.send({type:"broadcast",event:"start",payload:{seats:NET.seats}});
@@ -759,7 +769,7 @@ function onAction({payload}){
   if(aid){ if(seenAid.has(aid)) return; seenAid.add(aid); if(seenAid.size>300) seenAid.clear(); }
   hostApply(payload.seat, payload.action);
 }
-function onStart({payload}){ if(NET.isHost) return; const wasStarted=NET.started; NET.seats=payload.seats; NET.started=true; gameOverShown=false; if(!wasStarted) resetAnims(); const me=NET.seats.find(s=>s.clientId===NET.clientId); NET.mySeat=me?me.seat:null; botSpeed=+$("#speed").value; $("#roomPill").style.display="inline-block"; if(NET.mySeat===null){ showScreen("lobby"); toast("Partie en cours — attends la prochaine."); return; } showScreen("table"); }
+function onStart({payload}){ if(NET.isHost) return; const wasStarted=NET.started; NET.seats=payload.seats; NET.started=true; gameOverShown=false; if(!wasStarted){ resetAnims(); startIntro(); } const me=NET.seats.find(s=>s.clientId===NET.clientId); NET.mySeat=me?me.seat:null; botSpeed=+$("#speed").value; $("#roomPill").style.display="inline-block"; if(NET.mySeat===null){ showScreen("lobby"); toast("Partie en cours — attends la prochaine."); return; } showScreen("table"); }
 function onState({payload}){ if(NET.isHost) return; NET.seats=payload.seats; const v=payload.views[NET.mySeat]; if(v){ VIEW=v; busy=false; clearTimeout(busyTimer); render(); if(VIEW.over) onGameOver(); } }
 
 /* ===================== LEGAL — inchangé ===================== */
@@ -920,13 +930,14 @@ function render(){
   $("#tcParl").textContent=me.voix; $("#tcCas").textContent=totalFin;
   const turnKey=VIEW.turn+":"+VIEW.currentPlayerId;
   if(isMine&&turnKey!==lastTurnKey){ lastTurnKey=turnKey; showYourTurn();
-    if(isMobile()){ setTab("market"); try{ if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate(40); }catch(e){} } }
+    if(isMobile()){ setTab("market"); try{ if(navigator.vibrate&&userTapped) navigator.vibrate(40); }catch(e){} } }
   animateMoney(); detectScandals();
 }
 function setDeck(id,nv){ const d=$("#"+id); d.querySelector(".cnt").textContent=nv; }
 
 /* ===================== MOBILE : onglets + menu ===================== */
-let MTAB="market", lastTurnKey=null, ytPending=false, ytT=null;
+let MTAB="market", lastTurnKey=null, ytPending=false, ytT=null, userTapped=false;
+document.addEventListener("pointerdown",e=>{ if(e.pointerType==="touch") userTapped=true; },{passive:true});
 const isMobile=()=>matchMedia("(max-width:860px)").matches;
 function setTab(t){ MTAB=t; document.body.classList.remove("mt-market","mt-parl","mt-casier"); document.body.classList.add("mt-"+t);
   document.querySelectorAll("#mtabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t)); }
@@ -935,6 +946,8 @@ function openMenu(){
   const sp=[[1100,"Lente"],[650,"Normale"],[220,"Rapide"]];
   showModal(`<h2>Menu</h2>
     <div class="choices">
+      <a class="btn primary" href="https://caissenoire.fr/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;padding:13px">Commander le jeu de cartes</a>
+      <div class="choice" onclick="openRules()">Règles du jeu</div>
       <div class="choice" onclick="openJournal()">Journal de la partie</div>
       ${NET.isHost?`<div class="famhead" style="margin-top:8px">Vitesse des IA</div><div class="btnrow">${sp.map(([v,l])=>`<button class="btn${botSpeed===v?" primary":""}" style="flex:1" onclick="setSpeed(${v})">${l}</button>`).join("")}</div>`:""}
       <div class="choice" style="margin-top:8px" onclick="hideModal();leaveTable()">Quitter la table</div>
@@ -942,16 +955,72 @@ function openMenu(){
 }
 function setSpeed(v){ botSpeed=v; const sel=$("#speed"); if(sel) sel.value=String(v); openMenu(); }
 
+/* ===================== ANNONCE DES RÈGLES + FICHE ===================== */
+let introOn=false, introStep=0, introT=null;
+const IMG=k=>`assets/cartes/${encodeURIComponent(k)}.webp`;
+function introSlides(){
+  const bobos=CN.ELECTEURS.filter(e=>e.family==="Les Bobos").slice(0,3);
+  return [
+    {k:"Règle 1 · Le but", t:"45 voix", imgs:["e-Promoteurs","e-Retraités","e-Patronat"].map(IMG),
+     p:"Achète des <b>groupes d'électeurs</b> au marché : 4, 8 ou 12 M€ pour 2, 4 ou 6 voix. La partie s'arrête à la fin de la manche où quelqu'un atteint <b>45 voix</b>."},
+    {k:"Règle 2 · Ton tour", t:"+3 M€, puis 2 actions", imgs:[IMG("billet-2"),IMG("billet-1")], bill:true,
+     p:"Acheter, se financer, recycler, <b>dénoncer</b>, débaucher, se protéger. Ensuite, tu repioches jusqu'à 5 cartes."},
+    {k:"Règle 3 · L'argent sale", t:"Ça rapporte plus", imgs:[IMG("cor-Presse-9"),IMG("dos-combines")],
+     p:"…mais il dort dans ton <b>casier</b>, face cachée. Si un rival devine la catégorie (Justice, Presse ou Finances), il te dénonce et tu paies <b>tout ton sale</b> de cette catégorie."},
+    {k:"Règle 4 · Les coalitions", t:"3 groupes, 1 famille", imgs:bobos.map(e=>IMG("e-"+e.bloc)),
+     p:"<b>+1 voix par groupe</b>, et plus personne ne peut te les débaucher. Attention : certains groupes sont <b>incompatibles</b> à l'achat."},
+  ];
+}
+function startIntro(){ introOn=true; introStep=0; animHold=Date.now()+120000; renderIntro(); }
+function renderIntro(){
+  if(!introOn) return;
+  const sl=introSlides(), x=sl[introStep], el=$("#intro");
+  el.innerHTML=`<button class="btn ghost iskip" onclick="event.stopPropagation();endIntro()">Passer</button>
+    <div class="islide"><div class="ytk">${x.k}</div><h2>${x.t}</h2>
+      <div class="icards">${x.imgs.map((src,i)=>`<img class="${x.bill?"bill":""}" src="${src}" alt="" style="animation-delay:${(.15+i*.12).toFixed(2)}s">`).join("")}</div>
+      <p>${x.p}</p></div>
+    <div class="idots">${sl.map((_,i)=>`<i class="${i===introStep?"on":""}"></i>`).join("")}</div>
+    <div class="ihint">${introStep<sl.length-1?"Touche pour continuer":"Touche pour commencer"}</div>`;
+  el.className="on";
+  clearTimeout(introT); introT=setTimeout(nextIntro,5200);
+}
+function nextIntro(){ if(!introOn) return; introStep++; if(introStep>=introSlides().length) endIntro(); else renderIntro(); }
+function stopIntro(){ introOn=false; clearTimeout(introT); const el=$("#intro"); el.className=""; el.innerHTML=""; }
+function endIntro(){
+  if(!introOn) return; stopIntro(); animHold=0;
+  if(VIEW&&!VIEW.over&&!VIEW.pending&&VIEW.currentPlayerId===NET.mySeat) showYourTurn();
+  if(NET.isHost&&S&&!S.over) driveHost();
+}
+function openRules(){
+  const A=[["Acheter un groupe","4 · 8 · 12","Le groupe rejoint ton parlement avec ses voix (2, 4 ou 6)."],
+    ["Se financer","+3 à +9","Tu encaisses, puis la carte part face cachée dans ton casier."],
+    ["Recycler","0","Défausse jusqu'à 2 cartes et repioche-en autant."],
+    ["Dénoncer","2","Un rival, une catégorie. Touché : il paie toutes ses cartes sales de cette catégorie. Raté : rien."],
+    ["Débaucher","0","Le rival te cède un groupe isolé de son choix."],
+    ["Se protéger","5","Plus personne ne peut te dénoncer dans cette catégorie, jusqu'à la fin."]];
+  showModal(`<div class="rules"><h2>Règles du jeu</h2>
+    <h3>Le but</h3><p>Avoir le plus de voix quand la partie s'arrête : à la fin de la manche où un joueur atteint <b>45 voix</b>. Égalité : le plus riche gagne.</p>
+    <h3>À ton tour</h3><p><b>1.</b> Encaisse +3 M€ · <b>2.</b> Joue 2 actions, au choix et cumulables · <b>3.</b> Repioche jusqu'à 5 cartes.</p>
+    <table class="acts">${A.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`).join("")}</table>
+    <h3>Argent propre, argent sale</h3><p><b>Propre</b> (+3 ou +6 M€) : légal, jamais dénonçable. <b>Sale</b> (+3, +6 ou +9 M€) : chaque carte porte une catégorie de fraude, Justice, Presse ou Finances. Ton <b>casier</b> est une seule pile face cachée : tes rivaux n'en voient que le nombre de cartes.</p>
+    <h3>Pas assez d'argent après une dénonciation ?</h3><p>Tu paies avec tout ton argent, puis tu rends des groupes : <b>1 voix = 2 M€</b>, arrondi au-dessus. Tu choisis lesquels, même en coalition.</p>
+    <h3>Coalitions et incompatibilités</h3><p>3 groupes d'une même famille forment une <b>coalition</b> : +1 voix par groupe, et ils ne peuvent plus être débauchés. Sous 3 groupes, le bonus disparaît. Tu ne peux jamais <b>acheter</b> un groupe incompatible avec l'un des tiens (le débauchage, lui, passe).</p>
+    <h3>Fin de partie</h3><p>Dès qu'un joueur atteint 45 voix, on termine la manche. Le plus de voix gagne, même s'il est repassé sous 45. Fin anticipée si le paquet électeurs et le marché sont vides, ou après 40 manches.</p>
+    <div class="btnrow" style="margin-top:16px"><a class="btn" href="assets/livret-caisse-noire.pdf" target="_blank" rel="noopener" style="text-decoration:none">Livret complet (PDF)</a><button class="btn primary" onclick="hideModal()">Fermer</button></div></div>`);
+  $("#modal").classList.add("wide");
+}
+
 /* ===================== ANIMATIONS ===================== */
 let prevMoney=null, lastLogN=null, bustQueue=[], bustOn=false, bustTimer=null, bustClosing=false, animHold=0;
 function showYourTurn(){
+  if(introOn) return;                     // l'annonce des règles enchaîne elle-même sur « À toi de jouer »
   if(bustOn){ ytPending=true; return; }   // après l'animation de scandale
   const el=$("#yourturn");
   el.innerHTML=`<div class="yt"><div class="ytk">Manche ${VIEW.turn}${VIEW.finalRound?" · manche finale":""}</div><h2>À toi de jouer</h2><i class="ytbar"></i></div>`;
   el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
   clearTimeout(ytT); ytT=setTimeout(()=>el.classList.remove("on"),1750);
 }
-function resetAnims(){ lastTurnKey=null; ytPending=false; clearTimeout(ytT); $("#yourturn").classList.remove("on"); prevMoney=null; lastLogN=null; bustQueue=[]; bustOn=false; bustClosing=false; animHold=0; clearTimeout(bustTimer); const b=$("#busted"); b.className=""; b.innerHTML=""; }
+function resetAnims(){ stopIntro(); lastTurnKey=null; ytPending=false; clearTimeout(ytT); $("#yourturn").classList.remove("on"); prevMoney=null; lastLogN=null; bustQueue=[]; bustOn=false; bustClosing=false; animHold=0; clearTimeout(bustTimer); const b=$("#busted"); b.className=""; b.innerHTML=""; }
 function botDelay(){ return Math.max(botSpeed, animHold-Date.now()); }   // les IA attendent la fin d'un scandale
 
 // argent : chaque variation monte (gain) ou descend (perte) au-dessus du compteur, pour tout le monde
@@ -1208,154 +1277,18 @@ function confirmCede(bloc){ modalMode=null; hideModal(); submitPending({type:"CE
 /* ===================== FIN ===================== */
 function onGameOver(){
   if(gameOverShown) return; gameOverShown=true; modalMode=null;
-  recordGame();   // l'hôte enregistre la partie complète (journal + ledger) et la diffuse aux invités
   const mine=VIEW.winner===NET.mySeat; const ranked=VIEW.players.slice().sort((a,b)=>b.finalScore-a.finalScore);
   let h=`<h2>${mine?"Tu remportes l'élection !":""+esc(seatName(VIEW.winner))+" l'emporte"}</h2>
     <p class="muted small" style="margin-top:4px">${VIEW.endReason==="seuil"?"Le plus de voix à la fin de la manche finale l'emporte (égalité : le plus riche).":"Fin anticipée (paquet électeurs et marché vides, ou 40 manches) : le plus de voix l'emporte, égalité : le plus riche."} Classement final :</p>
     <table class="reveal"><tr><th>Joueur</th><th>Voix</th><th>Cash restant</th></tr>`;
   ranked.forEach(p=>{ h+=`<tr class="${p.id===VIEW.winner?"win":""}"><td>${esc(seatName(p.id))}</td><td><b>${p.finalScore}</b></td><td>${p.money} M€</td></tr>`; });
   h+=`</table><div class="choices" style="margin-top:12px">`;
-  h+=`<div class="choice" onclick="openFullHistory(lastRecord,false)">Voir l'historique complet de la partie</div>`;
   if(NET.isHost) h+=`<div class="choice" onclick="hideModal();rematch()">Relancer une partie</div>`; else h+=`<div class="muted small">En attente de l'hôte pour relancer…</div>`;
-  h+=`<div class="choice" onclick="hideModal();leaveTable()">← Quitter la table</div></div>`;
+  h+=`<a class="btn primary" href="https://caissenoire.fr/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;padding:13px">Commander le jeu de cartes</a>`;
+  h+=`<div class="choice" onclick="hideModal();leaveTable()">Quitter la table</div></div>`;
   showModal(h);
 }
 function rematch(){ if(!NET.isHost) return; if(NET.online) hostStart(); else startSolo(); }
-
-/* ===================== HISTORIQUE DES PARTIES (localStorage) ===================== */
-const HIST_KEY="cn_history";
-let lastRecord=null;   // dernière partie terminée (pour l'écran de fin), hôte OU invité
-function loadHistory(){ try{ return JSON.parse(localStorage.getItem(HIST_KEY))||[]; }catch(e){ return []; } }
-function saveHistory(list){
-  let arr=list.slice(-40);   // on garde au plus 40 parties ; on jette les plus vieilles si le quota sature
-  while(arr.length){ try{ localStorage.setItem(HIST_KEY, JSON.stringify(arr)); return true; }catch(e){ arr=arr.slice(1); } }
-  try{ localStorage.setItem(HIST_KEY,"[]"); }catch(e){}
-  return false;
-}
-function updateHistCount(){ const el=$("#histCount"); if(el) el.textContent=loadHistory().length; }
-function buildGameRecord(){
-  if(!S) return null;
-  return {
-    v:1, id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6),
-    date:new Date().toISOString(),
-    mode:NET.online?"online":"solo", room:NET.room||null,
-    nPlayers:S.nPlayers, X:S.X, seed:S.seed0, turns:S.turn, winner:S.winner, endReason:S.endReason,
-    players:S.players.map(p=>({ seat:p.id, name:p.name, isBot:isBotSeat(p.id), voix:p.voix, money:p.money })),
-    log:S.log.slice().reverse(),   // chronologique (le moteur stocke récent-en-premier)
-    ledger:S.ledger.slice(),
-  };
-}
-function recordGame(){   // seul l'hôte détient l'état complet S
-  if(!NET.isHost||!S) return null;
-  const rec=buildGameRecord(); if(!rec) return null;
-  const h=loadHistory(); h.push(rec); saveHistory(h); updateHistCount();
-  lastRecord=rec;
-  if(NET.online&&NET.channel) NET.channel.send({type:"broadcast",event:"history",payload:{rec}});
-  return rec;
-}
-function onHistory({payload}){   // invité en ligne : reçoit la partie complète de l'hôte
-  if(NET.isHost||!payload||!payload.rec) return;
-  lastRecord=payload.rec;
-  const h=loadHistory(); if(!h.some(g=>g.id===payload.rec.id)){ h.push(payload.rec); saveHistory(h); updateHistCount(); }
-}
-
-/* ---- résumé des flux d'argent par joueur (dérivé du ledger) ---- */
-function moneySummary(rec){
-  const per={};
-  rec.players.forEach(p=>per[p.seat]={ name:p.name, isBot:p.isBot, seat:p.seat, voix:p.voix, end:p.money,
-    start:0, income:0, gain:0, buy:0, other:0, fines:0 });
-  (rec.ledger||[]).forEach(e=>{ const s=per[e.seat]; if(!s) return;
-    if(e.type==="start") s.start+=e.delta;
-    else if(e.type==="income") s.income+=e.delta;
-    else if(e.type==="finance_dirty"||e.type==="finance_clean") s.gain+=e.delta;
-    else if(e.type==="buy") s.buy+=-e.delta;
-    else if(e.type==="protect"||e.type==="denounce_stake") s.other+=-e.delta;
-    else if(e.type==="fine_cash") s.fines+=-e.delta;
-  });
-  return per;
-}
-
-/* ---- écran DÉTAILLÉ d'une partie (journal complet + flux d'argent) ---- */
-let histTab="journal";
-function openFullHistory(rec, fromList){
-  if(!rec){ toast("Partie introuvable"); return; }
-  lastRecord=rec; histTab="journal";
-  renderFullHistory(rec, fromList);
-}
-function renderFullHistory(rec, fromList){
-  const d=new Date(rec.date); const dstr=d.toLocaleString("fr-FR");
-  const wname=(rec.players.find(p=>p.seat===rec.winner)||{}).name||("Siège "+rec.winner);
-  let body="";
-  if(histTab==="journal"){
-    const rows=(rec.log||[]).map(e=>{
-      const cls="ln"+(e.tag==="income"?" turn":"")+(e.tag?" "+e.tag:"");
-      return `<div class="${cls}"><span class="small" style="color:var(--ink-faint)">M${e.t}</span> ${esc(e.msg)}</div>`;
-    }).join("");
-    body=`<div class="hjournal" id="hjbox">${rows||'<div class="hempty">Journal vide</div>'}</div>`;
-  } else {
-    const per=moneySummary(rec);
-    const arr=rec.players.map(p=>per[p.seat]);
-    let rows=arr.map(s=>`<tr class="${s.seat===rec.winner?"win":""}"><td>${s.isBot?"(IA) ":""}${esc(s.name)}</td>
-      <td class="pos">+${s.start}</td><td class="pos">+${s.income}</td><td class="pos">+${s.gain}</td>
-      <td class="neg">−${s.buy}</td><td class="neg">−${s.other}</td><td class="neg">−${s.fines}</td>
-      <td><b>${s.end}</b></td><td><b>${s.voix}</b></td></tr>`).join("");
-    body=`<div style="overflow:auto"><table class="hsum">
-      <tr><th>Joueur</th><th>Départ</th><th>Revenus</th><th>Finance</th><th>Achats</th><th>Prot./Dén.</th><th>Amendes</th><th>Solde fin</th><th>Voix</th></tr>
-      ${rows}</table></div>
-      <p class="muted small" style="margin-top:10px">Chaque montant est un flux cumulé sur la partie. « Solde fin » = cash restant. L'export JSON contient le <b>ledger</b> complet (chaque mouvement, type + solde après) pour l'analyse des coupures.</p>`;
-  }
-  const backBtn=fromList?`<div class="choice" onclick="openHistoryList()">← Liste des parties</div>`:`<div class="choice" onclick="hideModal()">Fermer</div>`;
-  showModal(`<h2>${esc(wname)} l'emporte — ${rec.turns} manches</h2>
-    <p class="muted small">${dstr} · ${rec.mode==="online"?"En ligne":"Solo"} · ${rec.nPlayers} joueurs · objectif ${rec.X} voix · fin : ${rec.endReason==="seuil"?"seuil":"anticipée"} · seed ${rec.seed}</p>
-    <div class="htabs">
-      <div class="htab${histTab==="journal"?" on":""}" onclick="histTab='journal';renderFullHistory(getRec('${rec.id}'),${!!fromList})">Journal complet (${(rec.log||[]).length})</div>
-      <div class="htab${histTab==="money"?" on":""}" onclick="histTab='money';renderFullHistory(getRec('${rec.id}'),${!!fromList})">Flux d'argent</div>
-    </div>
-    ${body}
-    <div class="btnrow" style="margin-top:12px">
-      <button class="btn primary" onclick="exportGame('${rec.id}')">⬇︎ Exporter JSON</button>
-      ${backBtn.replace('class="choice"','class="btn"')}
-    </div>`);
-  $("#modal").classList.add("wide");
-  const jb=$("#hjbox"); if(jb) jb.scrollTop=0;
-}
-function getRec(id){ if(lastRecord&&lastRecord.id===id) return lastRecord; return loadHistory().find(g=>g.id===id)||lastRecord; }
-
-/* ---- LISTE des parties enregistrées ---- */
-function openHistoryList(){
-  const h=loadHistory().slice().reverse();   // plus récentes en haut
-  let rows;
-  if(!h.length) rows=`<div class="hempty">Aucune partie enregistrée pour l'instant.<br>Joue une partie jusqu'au bout : elle apparaîtra ici.</div>`;
-  else rows=h.map(g=>{
-    const wname=(g.players.find(p=>p.seat===g.winner)||{}).name||("Siège "+g.winner);
-    const dstr=new Date(g.date).toLocaleString("fr-FR");
-    return `<div class="hrow"><div class="hmeta"><b>${esc(wname)}</b> — ${g.turns} manches
-      <span>${dstr} · ${g.mode==="online"?"en ligne":"solo"} · ${g.nPlayers} joueurs · ${(g.log||[]).length} évèn.</span></div>
-      <button class="btn" onclick="openFullHistory(getRec('${g.id}'),true)">Voir</button>
-      <button class="btn" onclick="exportGame('${g.id}')">⬇︎</button>
-      <button class="btn danger-x" onclick="deleteGame('${g.id}')">Supprimer</button></div>`;
-  }).join("");
-  showModal(`<h2>Parties enregistrées (${h.length})</h2>
-    <p class="muted small">Enregistrées sur cet appareil (localStorage). Elles survivent à la fin des parties et aux relances.</p>
-    <div class="hlist">${rows}</div>
-    <div class="btnrow" style="margin-top:12px">
-      ${h.length?`<button class="btn" onclick="exportAllGames()">Tout exporter</button><button class="btn" onclick="clearHistory()">Tout vider</button>`:""}
-      <button class="btn primary" onclick="hideModal()">Fermer</button>
-    </div>`);
-  $("#modal").classList.add("wide");
-}
-function deleteGame(id){ const h=loadHistory().filter(g=>g.id!==id); saveHistory(h); updateHistCount(); openHistoryList(); }
-function clearHistory(){ if(!confirm("Supprimer TOUTES les parties enregistrées ?")) return; try{ localStorage.removeItem(HIST_KEY); }catch(e){} updateHistCount(); openHistoryList(); }
-
-/* ---- export JSON (téléchargement fichier) ---- */
-function downloadJSON(filename, obj){
-  const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob); const a=document.createElement("a");
-  a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
-}
-function exportGame(id){ const g=getRec(id); if(!g){ toast("Introuvable"); return; } downloadJSON(`caisse-noire_${g.id}.json`, g); }
-function exportAllGames(){ downloadJSON(`caisse-noire_historique_${new Date().toISOString().slice(0,10)}.json`, loadHistory()); }
 
 /* ===================== UTILS ===================== */
 function showModal(h){ const m=$("#modal"); m.className="modal"; m.innerHTML=h; $("#overlay").style.display="flex"; }

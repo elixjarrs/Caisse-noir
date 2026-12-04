@@ -20,7 +20,6 @@ Sur la table tu retrouves l'expérience physique : **pioches visibles** (Les Com
 
 > **Jouer en ligne maintenant :** il faut une URL publique (le `localhost` ne suffit pas pour tes potes). Déploie les fichiers statiques (tout le dossier : `index.html` + `src/engine.js`) sur **Vercel**, **GitHub Pages** ou **Netlify**, partage l'URL, chacun l'ouvre, un crée la table, les autres entrent le code. Le temps réel fonctionne depuis n'importe quelle origine. La racine `/` ouvre directement le jeu.
 
-`catalogue.html` reste disponible pour le **🃏 Catalogue** de toutes les cartes (généré depuis le moteur) et le **📊 bac à sable d'équilibrage** (Monte Carlo).
 
 > ⚠️ **Beta sans serveur** : l'état complet de la partie transite par le service temps réel, donc la **confidentialité des mains** (le bluff « Élément de langage ») n'est pas cryptographiquement garantie. Suffisant entre potes ; la version « sérieuse » (serveur autoritatif qui ne diffuse que `publicState` par joueur) est décrite dans `docs/DEV.md`.
 
@@ -39,7 +38,6 @@ La démo est un site **statique** (un seul fichier), donc déployable en 2 minut
 |---|---|
 | `src/engine.js` | **Moteur de jeu headless** : toutes les règles + valeurs calibrées, déterministe (RNG seedée), sans dépendance ni DOM. **Point de départ du dev.** |
 | `index.html` | **La table** (page d'accueil) — jeu jouable solo + en ligne (Supabase Realtime), façon plateau physique, branché sur `src/engine.js`. |
-| `catalogue.html` | Démo historique + 🃏 catalogue des cartes + 📊 bac à sable d'équilibrage (logique autonome) |
 | `vercel.json` | Config de déploiement statique (Vercel). |
 | `README.md` | Règles complètes + infos projet (ce fichier) |
 | `docs/REGLES.md` | Design doc vivant (mêmes règles, espace de travail) |
