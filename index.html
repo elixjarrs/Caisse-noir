@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030304">
 <title>Caisse Noire — la table</title>
 <link rel="preload" href="assets/fonts/germania-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -317,56 +318,116 @@ input::placeholder{color:var(--dim)}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--panel2);color:#fff;padding:11px 22px;border-radius:999px;font-weight:500;font-size:13px;letter-spacing:.04em;z-index:60;opacity:0;transition:.2s;pointer-events:none;box-shadow:var(--shadow);max-width:90%;border:1px solid var(--red)}
 #toast.show{opacity:1}
 
-/* ============ TÉLÉPHONE / PETITS ÉCRANS — une colonne, la page défile ============ */
+/* ============ TÉLÉPHONE / TABLETTE — un seul écran, sans défiler ============
+   haut : manche + rivaux + piste · milieu : onglets Marché / Parlement / Casier
+   bas : mon argent, mes actions, ma main en éventail. Les fenêtres deviennent des
+   panneaux qui montent du bas de l'écran. */
+#mtabs,#menuBtn{display:none}
 @media(max-width:860px){
-  body.ingame{overflow:auto;-webkit-text-size-adjust:100%}
-  #table{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:14px;padding:10px 12px 22px}
-  #market,#handwrap,.deckcol{container-type:normal}
-  #midcol{display:flex;flex-direction:column}
-  #me{display:grid;grid-template-rows:auto auto}
-  .minideck .stack{width:46px}
-  .sidebox{height:auto}
-  .oshield{width:20px;height:20px}
-  .bcard{width:min(38vw,170px)}
-  #hud,#opponents,#center,#midcol,.deckcol,#market,#me,#mybar,#myrow,#handwrap,#hand,.sidebox{min-width:0;max-width:100%}
-  #hud{flex-wrap:wrap;gap:6px 12px}
-  #hud .ttl img{height:22px}
-  #turninfo{order:5;flex:0 0 100%;text-align:center;font-size:19px;white-space:normal}
-  .tools{margin-left:auto}
-  #opponents{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:8px;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-  .opp{flex:0 0 auto;width:164px;max-width:none;scroll-snap-align:start}
-  #center{grid-template-columns:minmax(0,1fr);gap:10px}
-  .deckcol{flex-direction:row;justify-content:space-around;gap:6px}
-  .minideck .stack{width:46px}
-  #market{gap:8px;justify-content:center}
-  .mkc{width:calc((100% - 24px)/4)}
-  #me{grid-template-rows:auto auto;gap:10px}
-  #mybar{flex-wrap:wrap;gap:8px 16px;padding:8px 2px 0}
-  #myName{order:2}
-  .actpips{margin-left:auto;order:4}
-  #recycleBtn,#endBtn{order:7;flex:1 1 46%}
-  .deskword{display:none}
-  #myrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hand hand" "casier electeurs";gap:10px}
-  #myrow>:nth-child(1){grid-area:casier}
-  #myrow>:nth-child(2){grid-area:hand}
-  #myrow>:nth-child(3){grid-area:electeurs}
-  .sidebox{max-height:none;overflow:visible}
-  #handwrap{grid-area:hand;height:auto;display:block}
-  #hand{height:auto;justify-content:flex-start;align-items:stretch;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-  .hc{flex:0 0 auto;width:min(30vw,170px);margin:0;transform:none;scroll-snap-align:center}
-  .hc:hover{transform:none}
-  .hc:active{transform:translateY(-3px) scale(1.02)}
-  #overlay{padding:10px;align-items:flex-start}
-  .modal{padding:18px;min-width:0;width:100%;max-height:94dvh}
+  html,body{height:100%}
+  body.ingame{overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+  #table{height:100vh;height:100dvh;min-height:0;overflow:hidden;gap:8px;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto clamp(128px,25dvh,230px);
+    grid-template-areas:"hud" "opps" "track" "tabs" "panel" "log" "bar" "hand";
+    padding:max(8px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom))}
+  #center,#midcol,#me,#myrow{display:contents}
+  .deckcol,.mklabel,.tools,#myName,.deskonly{display:none}
+  #logstrip{grid-area:log;font-size:11.5px;padding:6px 2px 0}
+  body:not(.mt-market) #logstrip{display:none}
+  button,.mkc,.hc,.opp,.sidebox{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+  /* haut */
+  #hud{grid-area:hud;gap:10px;min-height:30px}
+  #hud .ttl img{height:20px}
+  #hud .meta{font-size:9.5px;letter-spacing:.18em}
+  #turninfo{font-size:15px;text-align:right}
+  #menuBtn{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--txt);flex:none;padding:0;cursor:pointer}
+  #menuBtn i{display:block;width:14px;height:1.5px;background:currentColor;position:relative}
+  #menuBtn i::before,#menuBtn i::after{content:"";position:absolute;left:0;width:14px;height:1.5px;background:currentColor}
+  #menuBtn i::before{top:-5px} #menuBtn i::after{top:5px}
+
+  #opponents{grid-area:opps;gap:6px;justify-content:stretch;overflow:visible}
+  .opp{flex:1 1 0;max-width:none;min-width:0;padding:6px 8px 7px;border-radius:10px}
+  .onm{font-size:13.5px}
+  .dot{width:7px;height:7px}
+  .oshields{gap:2px}
+  .oshield{width:16px;height:16px;font-size:9px}
+  .otag,.oinfo{display:none}
+  .ostats{margin-top:1px}
+  .ostats .v,.ostats .m{font-size:17px}
+  .ostats .v small,.ostats .m small{font-size:8.5px;letter-spacing:.1em;margin-left:2px}
+  #opponents.many .ostats .v small{display:none}
+  #opponents.many .onm{font-size:12.5px}
+
+  #trackwrap{grid-area:track;padding:0 18px 0 4px}
+  #track{height:14px}
+  #track .tick{display:none}
+  #track .rail{top:7px}
+  #track .mp{top:2px;width:10px;height:10px}
+  #track .goalflag{top:-2px;right:-18px;font-size:12px}
+
+  /* onglets */
+  #mtabs{grid-area:tabs;display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+  #mtabs button{flex:1;border:0;background:transparent;color:var(--muted);font:600 10.5px/1 var(--text);letter-spacing:.16em;text-transform:uppercase;padding:9px 0;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+  #mtabs button i{font-style:normal;font-family:var(--display);font-size:13px;letter-spacing:0;color:var(--dim)}
+  #mtabs button.on{background:#fff;color:#000}
+  #mtabs button.on i{color:var(--red)}
+
+  /* milieu : un seul panneau visible à la fois */
+  #market,#casierBox,#parlBox{grid-area:panel;min-height:0}
+  body.mt-market #casierBox,body.mt-market #parlBox,
+  body.mt-parl #market,body.mt-parl #casierBox,
+  body.mt-casier #market,body.mt-casier #parlBox{display:none}
+  #market{--mg:5px;align-content:center}
+  .mkc{width:min(calc((100cqw - 3*var(--mg))/4),calc((100cqh - var(--mg))/2*.716))}
+  .sidebox{height:100%;max-height:none;overflow:auto;cursor:default;border-radius:14px;padding:12px 14px}
+  .sidebox .ptitle{display:none}
+  .casier{flex-direction:row;align-items:flex-start;gap:16px}
+  .casier-pile{width:64px;margin:6px 6px 0 2px}
+  .casier-cats{flex:1}
+  .ccat{font-size:13px;padding:7px 2px}
+  .vcard{font-size:14px;padding:3px 0}
+
+  /* bas : ma barre + ma main */
+  #mybar{grid-area:bar;gap:14px;padding:6px 2px 0;flex-wrap:nowrap}
+  .roulette b{font-size:24px}
+  .roulette span{font-size:9px;letter-spacing:.16em}
+  .actpips{margin-left:auto}
+  .actpips .small{display:none}
+  #recycleBtn{padding:8px 13px;font-size:10.5px;letter-spacing:.1em}
+  #handwrap{grid-area:hand}
+  #hand{padding-bottom:14px}
+  .hc{--hw:min(calc((100cqh - 22px)*.716),calc(100cqw/(var(--n,5)*.56 + .75)),190px);margin:0 calc(var(--hw)*-.22)}
+  .hc:active .cface{transform:translateY(-6px)}
+
+  /* fenêtres → panneaux qui montent du bas */
+  #overlay{align-items:flex-end;padding:0}
+  .modal{width:100%;max-width:none!important;min-width:0;border-radius:20px 20px 0 0;max-height:88dvh;border-left:0;border-right:0;border-bottom:0;
+    padding:10px 16px calc(18px + env(safe-area-inset-bottom));animation:sheetUp .24s cubic-bezier(.2,.8,.3,1)}
+  .modal::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 12px}
+  .modal h2{font-size:24px}
   .zoomwrap{flex-direction:column;align-items:center;gap:14px}
-  .cface.big{width:min(66vw,260px)}
+  .cface.big{width:min(50vw,calc(36dvh*.716),240px)}
   .zoomact{min-width:0;width:100%}
+  .zoomact .btn{padding:13px 18px}
+  .denrow .btn{padding:10px 6px}
+  .choice{padding:13px 15px}
+  .bcard{width:min(27vw,150px)}
 }
-@media(max-width:400px){
-  .hc{width:35vw}
-  .mkc{width:calc((100% - 16px)/3)}
-  #myrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"hand" "casier" "electeurs"}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:.3}}
+/* téléphone couché : on laisse défiler plutôt que d'écraser la table */
+@media(max-width:860px) and (max-height:520px){
+  body.ingame{overflow-y:auto}
+  #table{height:auto;overflow:visible;grid-template-rows:auto auto auto auto 300px auto auto 180px}
 }
+
+/* le choix d'un groupe à céder / rendre, trié par famille */
+.famgrp{margin:12px 0 4px}
+.famhead{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding-bottom:5px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.famhead .ctag{margin-left:auto;color:var(--red-l);letter-spacing:.12em}
+.famgrp .choices{margin-top:0}
+.choice .cv{float:right;font-family:var(--display);font-size:16px;color:var(--muted)}
 
 /* ============ HISTORIQUE DES PARTIES ============ */
 .modal.wide{max-width:960px;width:100%}
@@ -451,9 +512,11 @@ input::placeholder{color:var(--dim)}
       <select id="speed" title="Rythme IA"><option value="1100">IA lente</option><option value="650" selected>IA normale</option><option value="220">IA rapide</option></select>
       <button class="btn ghost" onclick="leaveTable()">Quitter</button>
     </div>
+    <button id="menuBtn" aria-label="Menu" onclick="openMenu()"><i></i></button>
   </div>
 
   <div id="opponents"></div>
+  <div id="mtabs"><button data-t="market" class="on" onclick="setTab('market')">Marché</button><button data-t="parl" onclick="setTab('parl')">Parlement <i id="tcParl">0</i></button><button data-t="casier" onclick="setTab('casier')">Casier <i id="tcCas">0</i></button></div>
 
   <div id="center">
     <div class="deckcol">
@@ -477,17 +540,16 @@ input::placeholder{color:var(--dim)}
       <div class="forb" id="myForb"></div>
       <div class="actpips" id="actpips"></div>
       <button class="btn" id="recycleBtn" onclick="openRecycle()">Recycler<span class="deskword"> des cartes</span></button>
-      <button class="btn primary" id="endBtn" onclick="endMyTurn()">Fin de tour</button>
     </div>
     <div id="myrow">
-      <div class="sidebox" onclick="openMyCasier()"><div class="ptitle">Mon casier</div><div id="mycaser"></div></div>
+      <div class="sidebox" id="casierBox" onclick="openMyCasier()"><div class="ptitle">Mon casier</div><div id="mycaser"></div></div>
       <div id="handwrap"><div id="hand"></div></div>
-      <div class="sidebox" onclick="openMyElecteurs()"><div class="ptitle">Mon parlement</div><div id="myvots" class="votsum"></div></div>
+      <div class="sidebox" id="parlBox" onclick="openMyElecteurs()"><div class="ptitle">Mon parlement</div><div id="myvots" class="votsum"></div></div>
     </div>
   </div>
 </div>
 
-<div id="overlay"><div class="modal" id="modal"></div></div>
+<div id="overlay" onclick="if(event.target===this&&modalMode!=='paydebt'&&modalMode!=='cede')hideModal()"><div class="modal" id="modal"></div></div>
 <div id="toast"></div>
 <div id="busted" onclick="closeBusted()"></div>
 
@@ -617,8 +679,16 @@ function driveHost(){
   if(!S||S.over) return;
   if(S.pending){ if(isBotSeat(S.pending.playerId)){ botTimer=setTimeout(()=>hostApply(S.pending.playerId, CN.botChooseAction(S,S.pending.playerId)), botDelay()); } return; }
   const seat=CN.publicState(S,0).currentPlayerId;
-  if(!isBotSeat(seat)) return;
+  if(!isBotSeat(seat)){   // humain : son tour se termine tout seul une fois ses actions jouées
+    if(turnIsDone(seat)) botTimer=setTimeout(()=>{ if(S&&!S.over&&!S.pending&&CN.publicState(S,0).currentPlayerId===seat&&turnIsDone(seat)) hostApply(seat,{type:"END_TURN"}); }, Math.max(900, animHold-Date.now()+300));
+    return;
+  }
   botTimer=setTimeout(()=>hostApply(seat, CN.botChooseAction(S,seat)), botDelay());
+}
+function turnIsDone(seat){
+  if(S.actionsLeft<=0) return true;
+  const p=S.players.find(x=>x.id===seat);
+  return !CN.legalActions(S,seat).some(a=>a.type!=="END_TURN"&&!(a.type==="RECYCLE"&&!p.hand.length));
 }
 function submit(action){
   if(!VIEW||VIEW.pending||VIEW.currentPlayerId!==NET.mySeat||busy) return;
@@ -631,7 +701,6 @@ function submitPending(action){
   if(busy) return; setBusy();
   NET.channel.send({type:"broadcast",event:"action",payload:{seat:NET.mySeat,action,aid:nextAid()}});
 }
-function endMyTurn(){ submit({type:"END_TURN"}); }
 
 /* ===================== SOLO / ONLINE — inchangé ===================== */
 function startSolo(){
@@ -737,7 +806,7 @@ function render(){
     else if(VIEW.pending.kind==="cede"&&modalMode!=="cede") openCede();
   }
 
-  $("#meta").innerHTML=`Manche <b>${VIEW.turn}</b> · Objectif <b>${VIEW.X} voix</b>`;
+  $("#meta").innerHTML=`Manche <b>${VIEW.turn}</b><span class="deskonly"> · Objectif <b>${VIEW.X} voix</b></span>`;
   if(NET.online) $("#roomPill").textContent="Table "+NET.room;
   const ti=$("#turninfo");
   if(VIEW.over){ ti.className=""; ti.textContent="Partie terminée."; }
@@ -746,7 +815,7 @@ function render(){
   else { ti.className=VIEW.finalRound?"final":""; ti.textContent=(VIEW.finalRound?"Manche finale — ":"")+"Au tour de "+seatName(VIEW.currentPlayerId); }
 
   /* adversaires */
-  const opp=$("#opponents"); opp.innerHTML="";
+  const opp=$("#opponents"); opp.innerHTML=""; opp.classList.toggle("many",VIEW.players.length>=5);
   VIEW.players.filter(p=>p.id!==NET.mySeat).forEach(p=>{
     const acting=!VIEW.over&&VIEW.currentPlayerId===p.id; const inDebt=VIEW.pending&&VIEW.pending.playerId===p.id;
     const shields=CN.FRONTS.filter(fr=>p.protect.includes(fr));
@@ -793,8 +862,9 @@ function render(){
   $("#myName").textContent=me.name;
   $("#myForb").innerHTML="";
   const pips=$("#actpips");
-  if(myTurn){ let ph=`<span class="small" style="color:#bdb494;font-weight:800;margin-right:3px">Actions</span>`; for(let k=0;k<CN.CONFIG.actions;k++) ph+=`<span class="pip${k<VIEW.actionsLeft?" on":""}"></span>`; pips.innerHTML=ph; }
-  else pips.innerHTML=`<span class="small" style="color:#bdb494">${VIEW.over?"terminée":VIEW.pending?"scandale…":busy?"envoi…":"patiente"}</span>`;
+  if(myTurn&&VIEW.actionsLeft<=0) pips.innerHTML=`<span class="small" style="display:inline">fin du tour…</span>`;
+  else if(myTurn){ let ph=`<span class="small" style="margin-right:3px">Actions</span>`; for(let k=0;k<CN.CONFIG.actions;k++) ph+=`<span class="pip${k<VIEW.actionsLeft?" on":""}"></span>`; pips.innerHTML=ph; }
+  else pips.innerHTML=`<span class="small">${VIEW.over?"terminée":VIEW.pending?"scandale…":busy?"envoi…":"patiente"}</span>`;
 
   // casier : UNE seule pile secrète face cachée (réaliste) + exposition par catégorie
   const totalFin=[...CN.FRONTS,"Propre"].reduce((a,fr)=>a+(me.financ[fr]||[]).length,0);
@@ -827,17 +897,37 @@ function render(){
   cards.forEach((card,i)=>{
     const ok=myTurn&&L.hand[i]&&L.hand[i].length>0;
     const d=document.createElement("div"); d.className="hc"+(myTurn&&!ok?" dis":"");
-    const rot=(i-(n-1)/2)*3.5, dy=Math.abs(i-(n-1)/2)*3;
+    const fan=isMobile()?2.2:3.5, rot=(i-(n-1)/2)*fan, dy=Math.abs(i-(n-1)/2)*(isMobile()?2:3);
     d.style.setProperty("--r",rot+"deg"); d.style.setProperty("--y",dy+"px");
     d.innerHTML=cardFaceHTML(card,false);
     d.onclick=()=>clickHand(i);
     hand.appendChild(d);
   });
   settleHover(hand); }
-  $("#recycleBtn").disabled=!(myTurn&&L.canRecycle); $("#endBtn").disabled=!(myTurn&&L.canEnd);
+  $("#recycleBtn").disabled=!(myTurn&&L.canRecycle);
+  $("#tcParl").textContent=me.voix; $("#tcCas").textContent=totalFin;
+  if(myTurn&&!wasMyTurn){ if(isMobile()){ setTab("market"); try{ if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate(40); }catch(e){} } }
+  wasMyTurn=myTurn;
   animateMoney(); detectScandals();
 }
 function setDeck(id,nv){ const d=$("#"+id); d.querySelector(".cnt").textContent=nv; }
+
+/* ===================== MOBILE : onglets + menu ===================== */
+let MTAB="market", wasMyTurn=false;
+const isMobile=()=>matchMedia("(max-width:860px)").matches;
+function setTab(t){ MTAB=t; document.body.classList.remove("mt-market","mt-parl","mt-casier"); document.body.classList.add("mt-"+t);
+  document.querySelectorAll("#mtabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t)); }
+setTab("market");
+function openMenu(){
+  const sp=[[1100,"Lente"],[650,"Normale"],[220,"Rapide"]];
+  showModal(`<h2>Menu</h2>
+    <div class="choices">
+      <div class="choice" onclick="openJournal()">Journal de la partie</div>
+      ${NET.isHost?`<div class="famhead" style="margin-top:8px">Vitesse des IA</div><div class="btnrow">${sp.map(([v,l])=>`<button class="btn${botSpeed===v?" primary":""}" style="flex:1" onclick="setSpeed(${v})">${l}</button>`).join("")}</div>`:""}
+      <div class="choice" style="margin-top:8px" onclick="hideModal();leaveTable()">Quitter la table</div>
+    </div>`);
+}
+function setSpeed(v){ botSpeed=v; const sel=$("#speed"); if(sel) sel.value=String(v); openMenu(); }
 
 /* ===================== ANIMATIONS ===================== */
 let prevMoney=null, lastLogN=null, bustQueue=[], bustOn=false, bustTimer=null, bustClosing=false, animHold=0;
@@ -931,6 +1021,7 @@ function settleHover(box){
 // zoom-choix pour clean/dénonce/vol ; zoom lecture seule si pas jouable maintenant.
 function clickHand(i){
   const me=VIEW.players.find(p=>p.id===NET.mySeat); const card=me.hand[i]; if(!card) return;
+  if(isMobile()){ openCardZoom(i); return; }   // téléphone : toujours un panneau de confirmation (pas de carte jouée par erreur)
   const canAct=!VIEW.over&&!VIEW.pending&&VIEW.currentPlayerId===NET.mySeat&&!busy&&VIEW.actionsLeft>0;
   const plays=legalMap().hand[i]||[];
   if(!canAct){ openCardZoom(i); return; }                                  // lecture seule
@@ -999,7 +1090,7 @@ function openSeatZoom(id){
       }).join("")
     : `<p class="muted small">Aucun électeur.</p>`;
   showModal(`<h2>${esc(seatName(id))}</h2>
-    <p class="small" style="margin:4px 0"><b style="color:var(--clean)">${p.voix} voix</b> · <b style="color:var(--gold-d)">${p.money} M€</b> · 🃏 ${p.handCount} cartes en main</p>
+    <p class="small" style="margin:4px 0"><b style="color:var(--clean)">${p.voix} voix</b> · <b style="color:var(--gold-d)">${p.money} M€</b> · ${p.handCount} cartes en main</p>
     <p class="small muted">Casier : <b>${p.casierCount} carte${p.casierCount>1?"s":""}</b> face cachée — tu n'en vois ni le contenu ni les catégories.${shields.length?" Protégé : "+shields.map(f=>""+f).join(", ")+".":""}</p>
     ${p.coalitions.length?`<p class="small" style="color:var(--gold-d);font-weight:800">Coalitions : ${p.coalitions.join(" · ")}</p>`:""}
     <div class="small muted" style="margin-top:8px;font-weight:800;text-transform:uppercase">Ses électeurs (publics)</div>${vl}
@@ -1066,9 +1157,11 @@ function openPayDebt(){ modalMode="paydebt"; payDebtSel=[]; renderPayDebt(); }
 function renderPayDebt(){
   const me=VIEW.players.find(p=>p.id===NET.mySeat); if(!me||!VIEW.pending){ hideModal(); return; }
   const need=VIEW.pending.voixNeeded; const sel=payDebtSel.reduce((a,i)=>a+(me.electeurs[i]?me.electeurs[i].voix:0),0);
-  let h=`<h2>Scandale ! Rends des électeurs</h2><p class="muted small">Ton cash ne suffit pas : rends des électeurs (retour au marché). Couvre <b>${need} voix</b> — perds-en le moins possible !</p><div class="choices">`;
-  me.electeurs.forEach((v,i)=>{ const s=payDebtSel.includes(i); h+=`<div class="choice${s?" sel":""}" onclick="togglePay(${i})">${s?"☑":"☐"} <b>${v.fidele?"":""}${esc(v.nom)}</b> — ${v.voix} voix</div>`; });
-  h+=`</div><p style="margin-top:10px;font-weight:800;color:${sel>=need?"var(--clean)":"var(--sale)"}">Sélectionné : ${sel} / ${need} voix</p>
+  let h=`<h2>Scandale : rends des électeurs</h2><p class="muted small">Ton argent ne suffit pas. Rends des groupes pour couvrir <b>${need} voix</b>.</p>`;
+  const idx=me.electeurs.map((v,i)=>({...v,_i:i}));
+  h+=byFamily(idx).map(([f,vs])=>`<div class="famgrp"><div class="famhead">${famIco(f)} ${esc(f)}${me.coalitions.includes(f)?`<span class="ctag">coalition</span>`:""}</div><div class="choices">${
+    vs.map(v=>{ const sel=payDebtSel.includes(v._i); return `<div class="choice${sel?" sel":""}" onclick="togglePay(${v._i})">${esc(v.nom)}<span class="cv">${v.voix} voix</span></div>`; }).join("")}</div></div>`).join("");
+  h+=`<p style="margin-top:10px;font-weight:800;color:${sel>=need?"var(--clean)":"var(--sale)"}">Sélectionné : ${sel} / ${need} voix</p>
     <div class="btnrow"><button class="btn primary" onclick="confirmPayDebt()" ${sel>=need||me.electeurs.length===payDebtSel.length?"":"disabled"}>Rendre ces électeurs</button></div>`;
   const m=$("#modal"); m.className="modal debt"; m.innerHTML=h; $("#overlay").style.display="flex";
 }
@@ -1079,11 +1172,15 @@ function openCede(){
   modalMode="cede"; const me=VIEW.players.find(p=>p.id===NET.mySeat);
   const opts=(VIEW.legal||[]).filter(a=>a.type==="CEDE_BLOC");
   const attacker=VIEW.pending?seatName(VIEW.pending.attackerId):"?";
-  let h=`<h2>On te débauche un électeur !</h2><p class="muted small">${esc(attacker)} te débauche un groupe. Choisis quel groupe <b>isolé</b> (hors coalition) tu lui cèdes.</p><div class="choices">`;
-  opts.forEach(a=>{ const v=me.electeurs.find(x=>x.bloc===a.bloc); h+=`<div class="choice" onclick="confirmCede('${esc(a.bloc)}')"><b>${esc(v?v.nom:a.bloc)}</b> — ${v?v.voix:"?"} voix</div>`; });
-  h+=`</div>`;
+  const list=opts.map(a=>me.electeurs.find(x=>x.bloc===a.bloc)||CN.ELECTEURS.find(x=>x.bloc===a.bloc)||{bloc:a.bloc,nom:a.bloc,voix:"?",family:"—"});
+  let h=`<h2>On te débauche un groupe</h2><p class="muted small">${esc(attacker)} te débauche un électeur. Choisis lequel tu lui cèdes, parmi tes groupes hors coalition.</p>`;
+  h+=byFamily(list).map(([f,vs])=>`<div class="famgrp"><div class="famhead">${famIco(f)} ${esc(f)}</div><div class="choices">${
+    vs.map(v=>`<div class="choice" onclick="confirmCede('${esc(v.bloc)}')">${esc(v.nom)}<span class="cv">${v.voix} voix</span></div>`).join("")}</div></div>`).join("");
   const m=$("#modal"); m.className="modal debt"; m.innerHTML=h; $("#overlay").style.display="flex";
 }
+// regroupe des électeurs par famille (familles les plus fournies d'abord, petits groupes en tête)
+function byFamily(list){ const m={}; list.forEach(v=>{ const f=v.family||"—"; (m[f]=m[f]||[]).push(v); });
+  return Object.entries(m).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([f,vs])=>[f,vs.slice().sort((a,b)=>(a.voix||0)-(b.voix||0)||String(a.nom).localeCompare(String(b.nom)))]); }
 function confirmCede(bloc){ modalMode=null; hideModal(); submitPending({type:"CEDE_BLOC",bloc}); }
 
 /* ===================== FIN ===================== */
