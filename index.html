@@ -260,6 +260,17 @@ input::placeholder{color:var(--dim)}
 @keyframes bump{40%{transform:scale(1.25);color:#fff}}
 @keyframes bumpNeg{40%{transform:scale(.88);color:var(--red-l)}}
 
+/* à toi de jouer : bandeau bref, ne bloque rien */
+#yourturn{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(55% 35% at 50% 50%,rgba(0,0,0,.7),rgba(0,0,0,0) 75%)}
+#yourturn.on{display:flex;animation:ytFade 1.7s ease forwards}
+#yourturn .yt{text-align:center}
+#yourturn .ytk{font-size:clamp(11px,1vw,13px);font-weight:600;letter-spacing:.42em;text-transform:uppercase;color:var(--red);animation:bIn .35s both}
+#yourturn h2{font-family:var(--display);font-size:clamp(46px,7vw,112px);line-height:1;color:#fff;margin:8px 0 10px;animation:ytIn .5s cubic-bezier(.2,1.5,.4,1) both;text-shadow:0 6px 30px rgba(0,0,0,.8)}
+#yourturn .ytbar{display:block;height:3px;background:var(--red);margin:0 auto;width:0;animation:ytBar .55s .2s cubic-bezier(.3,.8,.3,1) forwards}
+@keyframes ytFade{0%{opacity:0}10%{opacity:1}72%{opacity:1}100%{opacity:0}}
+@keyframes ytIn{0%{opacity:0;transform:scale(.6) rotate(-3deg)}100%{opacity:1;transform:scale(1) rotate(-2deg)}}
+@keyframes ytBar{to{width:min(70%,420px)}}
+
 /* scandale : dénonciation réussie */
 #busted{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:radial-gradient(70% 60% at 50% 50%,rgba(60,0,4,.55),rgba(0,0,0,.88));backdrop-filter:blur(5px);cursor:pointer;padding:20px}
 #busted.on{display:flex;animation:bFade .25s ease}
@@ -552,6 +563,7 @@ input::placeholder{color:var(--dim)}
 <div id="overlay" onclick="if(event.target===this&&modalMode!=='paydebt'&&modalMode!=='cede')hideModal()"><div class="modal" id="modal"></div></div>
 <div id="toast"></div>
 <div id="busted" onclick="closeBusted()"></div>
+<div id="yourturn"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="src/engine.js"></script>
@@ -906,14 +918,15 @@ function render(){
   settleHover(hand); }
   $("#recycleBtn").disabled=!(myTurn&&L.canRecycle);
   $("#tcParl").textContent=me.voix; $("#tcCas").textContent=totalFin;
-  if(myTurn&&!wasMyTurn){ if(isMobile()){ setTab("market"); try{ if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate(40); }catch(e){} } }
-  wasMyTurn=myTurn;
+  const turnKey=VIEW.turn+":"+VIEW.currentPlayerId;
+  if(isMine&&turnKey!==lastTurnKey){ lastTurnKey=turnKey; showYourTurn();
+    if(isMobile()){ setTab("market"); try{ if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate(40); }catch(e){} } }
   animateMoney(); detectScandals();
 }
 function setDeck(id,nv){ const d=$("#"+id); d.querySelector(".cnt").textContent=nv; }
 
 /* ===================== MOBILE : onglets + menu ===================== */
-let MTAB="market", wasMyTurn=false;
+let MTAB="market", lastTurnKey=null, ytPending=false, ytT=null;
 const isMobile=()=>matchMedia("(max-width:860px)").matches;
 function setTab(t){ MTAB=t; document.body.classList.remove("mt-market","mt-parl","mt-casier"); document.body.classList.add("mt-"+t);
   document.querySelectorAll("#mtabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t)); }
@@ -931,7 +944,14 @@ function setSpeed(v){ botSpeed=v; const sel=$("#speed"); if(sel) sel.value=Strin
 
 /* ===================== ANIMATIONS ===================== */
 let prevMoney=null, lastLogN=null, bustQueue=[], bustOn=false, bustTimer=null, bustClosing=false, animHold=0;
-function resetAnims(){ prevMoney=null; lastLogN=null; bustQueue=[]; bustOn=false; bustClosing=false; animHold=0; clearTimeout(bustTimer); const b=$("#busted"); b.className=""; b.innerHTML=""; }
+function showYourTurn(){
+  if(bustOn){ ytPending=true; return; }   // après l'animation de scandale
+  const el=$("#yourturn");
+  el.innerHTML=`<div class="yt"><div class="ytk">Manche ${VIEW.turn}${VIEW.finalRound?" · manche finale":""}</div><h2>À toi de jouer</h2><i class="ytbar"></i></div>`;
+  el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  clearTimeout(ytT); ytT=setTimeout(()=>el.classList.remove("on"),1750);
+}
+function resetAnims(){ lastTurnKey=null; ytPending=false; clearTimeout(ytT); $("#yourturn").classList.remove("on"); prevMoney=null; lastLogN=null; bustQueue=[]; bustOn=false; bustClosing=false; animHold=0; clearTimeout(bustTimer); const b=$("#busted"); b.className=""; b.innerHTML=""; }
 function botDelay(){ return Math.max(botSpeed, animHold-Date.now()); }   // les IA attendent la fin d'un scandale
 
 // argent : chaque variation monte (gain) ou descend (perte) au-dessus du compteur, pour tout le monde
@@ -969,7 +989,9 @@ function joinFr(a){ return a.length<=1?(a[0]||""):a.slice(0,-1).join(", ")+" et 
 function nextBusted(){
   const box=$("#busted"); bustClosing=false;
   const ev=bustQueue.shift();
-  if(!ev){ bustOn=false; box.className=""; box.innerHTML=""; animHold=0; if(NET.isHost&&S&&!S.over) driveHost(); return; }
+  if(!ev){ bustOn=false; box.className=""; box.innerHTML=""; animHold=0;
+    if(ytPending){ ytPending=false; if(VIEW&&!VIEW.over&&!VIEW.pending&&VIEW.currentPlayerId===NET.mySeat) showYourTurn(); }
+    if(NET.isHost&&S&&!S.over) driveHost(); return; }
   bustOn=true;
   const isMe=ev.target===NET.mySeat, byMe=ev.by===NET.mySeat;
   const cards=ev.cards||[], n=cards.length;
